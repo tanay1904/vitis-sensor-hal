@@ -31,7 +31,7 @@ To overcome this limitation, this paper proposes **Vitis-Sensor-HAL**, a modular
 * **Generic Synthesizable C++ HAL:** A 4-hook Hardware Abstraction Layer that maps standard vendor C driver calls (`write`, `read`, `delay`, `time`) into non-blocking hardware streaming primitives.
 * **Asynchronous FWFT Decoupling Layer:** A token-based streaming protocol utilizing First-Word Fall-Through FIFOs to isolate the HLS pipeline from physical bus backpressure and enable multi-slave addressing on a single bus.
 * **Autonomous Fault-Tolerant RTL Manager:** A sensor-agnostic Verilog manager featuring edge-tracking busy synchronization, an autonomous 10 ms hardware watchdog timer, and sticky ACK error clearance.
-* **Silicon Validation and Benchmarks:** Complete empirical evaluation on an AMD Zynq-7000 (PYNQ-Z1) demonstrating real-time complementary orientation filtering with zero CPU load.
+* **Silicon Validation and Benchmarks:** Complete empirical evaluation on an AMD Zynq-7000 (PYNQ-Z2) demonstrating real-time complementary orientation filtering with zero CPU load.
 
 ---
 
@@ -126,7 +126,7 @@ The RTL subsystem consists of `fifo_i2c_manager.v` and a robust open-drain `i2c_
 ## 4. Empirical Evaluation & Silicon Results
 
 ### 4.1 Experimental Setup
-The framework was synthesized using AMD Vivado 2020.2 and Vitis HLS, targeting a Xilinx Zynq-7000 SoC (`xc7z020clg400-1`) on the TUL PYNQ-Z1 development board. An InvenSense MPU-6050 6-axis IMU was interfaced over physical pins P15 (SCL) and P16 (SDA). The HLS sensor core directly drives an autonomous hardware Complementary Filter to compute real-time Roll and Pitch angles at a 100 Hz update rate.
+The framework was synthesized using AMD Vivado 2020.2 and Vitis HLS, targeting a Xilinx Zynq-7000 SoC (`xc7z020clg400-1`) on the PYNQ-Z2 development board. An InvenSense MPU-6050 6-axis IMU was interfaced over physical pins P15 (SCL) and P16 (SDA). The HLS sensor core directly drives an autonomous hardware Complementary Filter to compute real-time Roll and Pitch angles at a 100 Hz update rate.
 
 ### 4.2 Engineering Velocity and Code Reusability
 Table 1 compares the custom engineering effort required to implement the sensor subsystem across three design paradigms.

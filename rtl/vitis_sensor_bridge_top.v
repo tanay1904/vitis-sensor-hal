@@ -14,7 +14,7 @@
 module vitis_sensor_bridge_top #(
     parameter integer CLK_FREQ_HZ      = 100_000_000,
     parameter integer I2C_BUS_HZ       = 100_000,
-    parameter integer DEFAULT_PIN_SWAP = 0 // 1: Swap SCL/SDA pins (e.g. for PYNQ-Z1 custom wiring); 0: standard
+    parameter integer DEFAULT_PIN_SWAP = 0 // 1: Swap SCL/SDA pins (e.g. for PYNQ-Z2 custom wiring); 0: standard
 )(
     input  wire        clk,
     input  wire        rst_n,

@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Platform: Xilinx Zynq-7000](https://img.shields.io/badge/Platform-Zynq--7000-blue.svg)](https://www.xilinx.com)
 [![Tools: Vivado / Vitis HLS](https://img.shields.io/badge/Tools-Vivado%20%7C%20Vitis%20HLS-orange.svg)](https://www.xilinx.com/products/design-tools/vitis/vitis-hls.html)
-[![Verification: Silicon Verified](https://img.shields.io/badge/Verification-Silicon%20Verified%20(PYNQ--Z1)-green.svg)]()
+[![Verification: Silicon Verified](https://img.shields.io/badge/Verification-Silicon%20Verified%20(PYNQ--Z2)-green.svg)]()
 
 ---
 
@@ -162,9 +162,9 @@ To add support for any new I2C sensor (e.g. Bosch BME280, ST LSM6DSO, or Honeywe
 
 ---
 
-## Silicon Validation (PYNQ-Z1 / Zynq-7000)
+## Silicon Validation (PYNQ-Z2 / Zynq-7000)
 
-The reference implementation was validated in real silicon on the **TUL PYNQ-Z1** (`xc7z020clg400-1`) interfacing with an InvenSense MPU-6050 IMU:
+The reference implementation was validated in real silicon on the **PYNQ-Z2** (`xc7z020clg400-1`) interfacing with an InvenSense MPU-6050 IMU:
 
 * **Clock Frequency:** 100 MHz System Clock, 100 kHz standard I2C bus clock.
 * **Pin Routing:** Physically routed through Arduino Header pins `P15` (SCL) and `P16` (SDA).

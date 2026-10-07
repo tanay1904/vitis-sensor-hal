@@ -64,7 +64,7 @@ The primary contributions of this work are as follows:
     \item \textbf{Generic Synthesizable C++ HAL:} A 4-hook Hardware Abstraction Layer that maps standard vendor C driver calls (\texttt{write}, \texttt{read}, \texttt{delay}, \texttt{time}) into non-blocking hardware streaming primitives.
     \item \textbf{Asynchronous FWFT Decoupling Layer:} A token-based streaming protocol utilizing First-Word Fall-Through FIFOs to isolate the HLS pipeline from physical bus backpressure and enable multi-slave addressing on a single bus.
     \item \textbf{Autonomous Fault-Tolerant RTL Manager:} A sensor-agnostic Verilog manager featuring edge-tracking busy synchronization, an autonomous 10\,ms hardware watchdog timer, and sticky ACK error clearance.
-    \item \textbf{Silicon Validation and Benchmarks:} Complete empirical evaluation on an AMD Zynq-7000 (PYNQ-Z1) demonstrating real-time complementary orientation filtering with zero CPU load.
+    \item \textbf{Silicon Validation and Benchmarks:} Complete empirical evaluation on an AMD Zynq-7000 (PYNQ-Z2) demonstrating real-time complementary orientation filtering with zero CPU load.
 \end{itemize}
 
 \section{The HLS I/O Impedance Mismatch}
@@ -138,7 +138,7 @@ The RTL subsystem consists of \texttt{fifo\_i2c\_manager.v} and a robust open-dr
 \section{Empirical Evaluation \& Silicon Results}
 
 \subsection{Experimental Setup}
-The framework was synthesized using AMD Vivado 2020.2 and Vitis HLS, targeting a Xilinx Zynq-7000 SoC (\texttt{xc7z020clg400-1}) on the TUL PYNQ-Z1 development board. An InvenSense MPU-6050 6-axis IMU was interfaced over physical pins P15 (SCL) and P16 (SDA). The HLS sensor core directly drives an autonomous hardware Complementary Filter to compute real-time Roll and Pitch angles at a $100\,\text{Hz}$ update rate.
+The framework was synthesized using AMD Vivado 2020.2 and Vitis HLS, targeting a Xilinx Zynq-7000 SoC (\texttt{xc7z020clg400-1}) on the PYNQ-Z2 development board. An InvenSense MPU-6050 6-axis IMU was interfaced over physical pins P15 (SCL) and P16 (SDA). The HLS sensor core directly drives an autonomous hardware Complementary Filter to compute real-time Roll and Pitch angles at a $100\,\text{Hz}$ update rate.
 
 \subsection{Engineering Velocity and Code Reusability}
 Table~\ref{tab:sloc} compares the custom engineering effort required to implement the sensor subsystem across three design paradigms.

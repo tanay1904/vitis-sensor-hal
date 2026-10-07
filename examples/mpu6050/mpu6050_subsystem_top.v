@@ -223,7 +223,7 @@ module top_mpu6050_driver #(
 
     // Dynamic Pin Swap multiplexer:
     // Controlled by DEFAULT_PIN_SWAP (default on boot) and VIO probe_out3 (runtime override):
-    // If eff_pin_swap == 0: P16 = SCL, P15 = SDA (Standard PYNQ-Z1 mapping)
+    // If eff_pin_swap == 0: P16 = SCL, P15 = SDA (Standard PYNQ-Z2 mapping)
     // If eff_pin_swap == 1: P16 = SDA, P15 = SCL (Matches physical board wiring)
     wire eff_pin_swap = vio_pin_swap ^ (DEFAULT_PIN_SWAP != 0);
 
