@@ -1,4 +1,4 @@
-# Vitis-Sensor-HAL 🚀
+# Vitis-Sensor-HAL
 
 > **A Vendor-Agnostic Hardware Abstraction Layer (HAL) to synthesize official C/C++ sensor drivers directly into FPGA programmable logic without CPU overhead.**
 
@@ -9,7 +9,7 @@
 
 ---
 
-## ⚡ The Problem: The FPGA Sensor Interface Dilemma
+## The Problem: The FPGA Sensor Interface Dilemma
 
 When interfacing digital sensors (IMUs, barometers, magnetometers, environmental sensors) to FPGAs, hardware designers are typically forced into one of two compromises:
 
@@ -24,7 +24,7 @@ When interfacing digital sensors (IMUs, barometers, magnetometers, environmental
 
 ---
 
-## 💡 The Solution: A Decoupled 3-Tier Architecture
+## The Solution: A Decoupled 3-Tier Architecture
 
 `vitis-sensor-hal` resolves the **HLS I/O Impedance Mismatch** through a strict separation of concerns:
 
@@ -70,7 +70,7 @@ When interfacing digital sensors (IMUs, barometers, magnetometers, environmental
 
 ---
 
-## 📊 Architectural Benchmark Comparison
+## Architectural Benchmark Comparison
 
 | Metric | Traditional Embedded (AXI IIC) | Hand-Rolled RTL FSM | **Vitis-Sensor-HAL (This Work)** |
 | :--- | :---: | :---: | :---: |
@@ -83,7 +83,7 @@ When interfacing digital sensors (IMUs, barometers, magnetometers, environmental
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 vitis-sensor-hal/
@@ -122,7 +122,7 @@ vitis-sensor-hal/
 
 ---
 
-## 🛠️ Porting a New Sensor in 4 Easy Steps
+## Porting a New Sensor in 4 Easy Steps
 
 To add support for any new I2C sensor (e.g. Bosch BME280, ST LSM6DSO, or Honeywell HMC5883L):
 
@@ -162,7 +162,7 @@ To add support for any new I2C sensor (e.g. Bosch BME280, ST LSM6DSO, or Honeywe
 
 ---
 
-## 🔬 Silicon Validation (PYNQ-Z1 / Zynq-7000)
+## Silicon Validation (PYNQ-Z1 / Zynq-7000)
 
 The reference implementation was validated in real silicon on the **TUL PYNQ-Z1** (`xc7z020clg400-1`) interfacing with an InvenSense MPU-6050 IMU:
 
@@ -172,7 +172,7 @@ The reference implementation was validated in real silicon on the **TUL PYNQ-Z1*
 
 ---
 
-## 📜 Citation
+## Citation
 
 If you use this framework in academic publications or commercial designs, please cite:
 
@@ -187,5 +187,5 @@ If you use this framework in academic publications or commercial designs, please
 
 ---
 
-## 📄 License
+## License
 This project is licensed under the [MIT License](LICENSE).
