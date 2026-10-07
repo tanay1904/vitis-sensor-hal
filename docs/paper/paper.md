@@ -1,7 +1,7 @@
 # A Decoupled HLS-to-RTL Streaming Architecture for Autonomous Zero-CPU Sensor Subsystems on FPGAs
 
-**Author:** Tanay  
-**Affiliation:** Advanced Digital Systems Laboratory  
+**Author:** Tanay Patnaik  
+**Affiliation:** Independent Researcher (Email: `tanaypatnaik19@gmail.com`)  
 **Target Venue:** IEEE International Symposium on Field-Programmable Custom Computing Machines (FCCM) / International Conference on Field-Programmable Logic and Applications (FPL)
 
 ---
