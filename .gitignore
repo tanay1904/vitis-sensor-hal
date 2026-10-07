@@ -1,0 +1,27 @@
+# Vivado and Vitis HLS build artifacts
+*.log
+*.jou
+*.str
+*.pb
+*.wdb
+*.vcd
+*.o
+*.so
+*.dll
+*.exe
+
+# Xilinx Directories
+.Xil/
+solution*/
+sim_mpu6050/
+xsim.dir/
+webtalk/
+webtalk*
+
+# Temporary and editor files
+*~
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
