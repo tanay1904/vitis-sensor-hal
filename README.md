@@ -1,6 +1,7 @@
 # Vitis-Sensor-HAL
 
 > **A Vendor-Agnostic Hardware Abstraction Layer (HAL) to synthesize official C/C++ sensor drivers directly into FPGA programmable logic without CPU overhead.**
+> Supports both **I2C (8-bit & 16-bit addressing)** and **SPI (Mode 0 with strict timing enforcement)** with autonomous **10 ms hardware watchdog protection** on every bus.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Platform: Xilinx Zynq-7000](https://img.shields.io/badge/Platform-Zynq--7000-blue.svg)](https://www.xilinx.com)
@@ -11,14 +12,14 @@
 
 ## The Problem: The FPGA Sensor Interface Dilemma
 
-When interfacing digital sensors (IMUs, barometers, magnetometers, environmental sensors) to FPGAs, hardware designers are typically forced into one of two compromises:
+When interfacing digital sensors (IMUs, barometers, Time-of-Flight rangefinders, optical flow sensors) to FPGAs, hardware designers are typically forced into one of two compromises:
 
-1. **The CPU Route (Zynq PS / MicroBlaze + AXI IIC):**
-   * *Mechanism:* Run the vendor C driver on an ARM Cortex-A9 or softcore using AXI IIC or Linux IIO.
-   * *Downside:* Heavy CPU overhead, non-deterministic OS scheduling jitter, interrupt latency, and high software stack complexity for simple telemetry.
+1. **The CPU Route (Zynq PS / MicroBlaze + AXI IIC / AXI SPI):**
+   * *Mechanism:* Run vendor C drivers on an ARM Cortex-A9 or softcore processor over AXI peripherals.
+   * *Downside:* Heavy CPU overhead (15%–35%), non-deterministic OS scheduling jitter, interrupt latency, cache thrashing, and high software complexity for mundane telemetry polling.
 2. **The Hand-Rolled RTL FSM Route:**
    * *Mechanism:* Write a custom 1,000-line Verilog/VHDL Finite State Machine from scratch specifically for one sensor.
-   * *Downside:* Brittle and rigid. Swapping the sensor (e.g., from an InvenSense MPU-6050 to a Bosch BMI088) requires discarding the FSM and rewriting hundreds of lines of RTL. Cannot reuse official vendor calibration algorithms or digital motion processing (DMP).
+   * *Downside:* Extremely brittle and rigid. Swapping the sensor requires discarding the FSM and rewriting hundreds of lines of RTL. Cannot reuse official vendor calibration algorithms, digital motion processing (DMP), or complex multi-step boot sequences.
 3. **The Conventional HLS Dogma:**
    * *"Do not write bus drivers in High-Level Synthesis. HLS is meant for matrix math and DSP, not physical I/O timing, bidirectional open-drain lines, or clock stretching."*
 
@@ -26,64 +27,127 @@ When interfacing digital sensors (IMUs, barometers, magnetometers, environmental
 
 ## The Solution: A Decoupled 3-Tier Architecture
 
-`vitis-sensor-hal` resolves the **HLS I/O Impedance Mismatch** through a strict separation of concerns:
+`vitis-sensor-hal` resolves the **HLS I/O Impedance Mismatch** through a strict separation of algorithmic sequencing from physical electrical bus execution:
 
 ```
-+---------------------------------------------------------------------------------+
-|                   TIER 1: HIGH-LEVEL ALGORITHMIC SEQUENCING                     |
-|                   (Synthesized from C/C++ via Vitis HLS)                        |
-|                                                                                 |
-|   Official Vendor C Driver (e.g. inv_mpu.c / bme280.c / lsm6dso.c)             |
-|                                   │                                             |
-|        hal_i2c_write()    hal_i2c_read()    hal_delay_us()   hal_get_uptime()   |
-|               │                  │                 │                │           |
-+───────────────┼──────────────────┼─────────────────┴────────────────┴───────────+
-                │                  │
-           [cmd_fifo]         [resp_fifo]  (32-bit Command / 16-bit Response)
-                │                  │
-+───────────────▼──────────────────┴──────────────────────────────────────────────+
-|                   TIER 2: ASYNCHRONOUS DECOUPLING LAYER                         |
-|                   (Hardware FWFT Streaming FIFOs)                               |
-|                                                                                 |
-|   - Parameterized First-Word Fall-Through (FWFT) isolation                      |
-|   - Multi-Slave Packed Token: [23:16] DevAddr | [15:8] RegAddr | [7:0] Data     |
-+──────────────────────────────────┬──────────────────────────────────────────────+
-                                   │
-+──────────────────────────────────▼──────────────────────────────────────────────+
-|                   TIER 3: AUTONOMOUS RTL BUS EXECUTION                          |
-|                   (Sensor-Agnostic Verilog / VHDL Subsystem)                    |
-|                                                                                 |
-|   fifo_i2c_manager.v:                                                           |
-|     - Autonomous handshake & edge tracking                                      |
-|     - 10 ms hardware watchdog timer (guaranteed anti-lockup)                    |
-|     - Sticky ACK error recovery & bus clearance                                 |
-|                                   │                                             |
-|   i2c_master.vhd:                                                               |
-|     - Hardware clock division, start/stop generation, clock stretching          |
-|                                   │                                             |
-|   Xilinx IOBUF Primitives:                                                      |
-|     - Open-drain SCL / SDA physical line drivers                                |
-+───────────────────────────────────┬─────────────────────────────────────────────+
-                                    ▼
-                         [ Physical I2C Sensor ]
++-----------------------------------------------------------------------------------------+
+|                        TIER 1: HIGH-LEVEL ALGORITHMIC SEQUENCING                        |
+|                         (Synthesized from C/C++ via Vitis HLS)                          |
+|                                                                                         |
+|   Official Vendor Drivers:                                                              |
+|   - InvenSense MPU-6050 (inv_mpu.c)       - STMicroelectronics VL53L1X (VL53L1X_api.cpp)|
+|   - Bosch Sensortec BMP-581 (bmp5.cpp)    - PixArt PMW3901 Optical Flow (pmw3901_spi.cpp)|
+|                                     │                                                   |
+|        hal_write()          hal_read()          hal_delay_us()        hal_get_uptime()  |
+|             │                   │                     │                      │          |
++─────────────┼───────────────────┼─────────────────────┴──────────────────────┴──────────+
+              │                   │
+         [cmd_fifo]          [resp_fifo]  (32-bit Command / 16-bit Response via FWFT)
+              │                   │
++─────────────▼───────────────────┴───────────────────────────────────────────────────────+
+|                        TIER 2: ASYNCHRONOUS DECOUPLING LAYER                            |
+|                            (Hardware FWFT Streaming FIFOs)                              |
+|                                                                                         |
+|   - Parameterized First-Word Fall-Through (FWFT) isolation (fwft_fifo.v)                |
+|   - 32-bit Packed Token: [31:24] Data | [23:16] RegAddr | [14:8] DevAddr | [0] R/W       |
+|   - Isolates high-speed HLS clock domains from physical bus clock domains               |
++─────────────────────────────────┬───────────────────────────────────────────────────────+
+                                  │
++─────────────────────────────────▼───────────────────────────────────────────────────────+
+|                        TIER 3: AUTONOMOUS RTL BUS EXECUTION                             |
+|                                                                                         |
+|   ┌────────────────────────────────────────┐ ┌────────────────────────────────────────┐ |
+|   │       I2C BUS MANAGERS (8 & 16-BIT)    │ │         SPI BUS MANAGER (MODE 0)       │ |
+|   │  fifo_i2c_mgr.v / fifo_i2c_mgr_16bit.v │ │  fifo_spi_mgr.v                        │ |
+|   │  - 10 ms Hardware Watchdog Timer       │ │  - 10 ms Hardware Watchdog Timer       │ |
+|   │  - Sticky ACK error recovery           │ │  - Strict tSWW, tSRAD, tSRR enforcement│ |
+|   │  - Autonomous busy-edge tracking       │ │  - Automatic Chip Select (CS_N) framing│ |
+|   └───────────────────┬────────────────────┘ └───────────────────┬────────────────────┘ |
+|                       │                                          │                      |
+|                       ▼                                          ▼                      |
+|              i2c_master.vhd                              spi_master.vhd                 |
+|              IOBUF Primitives                            Physical SCLK / MOSI / MISO / CS|
++───────────────────────┬──────────────────────────────────────────┬──────────────────────+
+                        ▼                                          ▼
+             [ Physical I2C Sensors ]                    [ Physical SPI Sensors ]
+             - MPU-6050 (JA1P / JA3P)                    - PMW3901 (JB1P..JB2N)
+             - BMP-581  (JA1N / JA3N)
+             - VL53L1X  (JA2P / JA4P)
+```
+
+---
+
+## Autonomous 10 ms Hardware Watchdog Protection
+
+A critical failure mode of conventional bus controllers is **bus lockup**: if a sensor wire disconnects, a slave holds SDA/SCL low, or MISO never clocks in valid data, naive state machines hang indefinitely, causing the entire pipeline to freeze.
+
+In `vitis-sensor-hal`, **every bus manager contains a dedicated, autonomous 10 ms hardware watchdog counter**:
+
+* **I2C Watchdog (`fifo_i2c_mgr.v` & `fifo_i2c_mgr_16bit.v`):**
+  If `i2c_busy` remains asserted for more than `TIMEOUT_CYCLES` ($10\,\text{ms} = 1{,}000{,}000$ cycles at 100 MHz):
+  1. The manager forces `i2c_ena <= 1'b0` to release the bus.
+  2. Sets `latched_status <= 8'hFF` (Timeout Error).
+  3. Pushes the error token directly into `resp_fifo_din`.
+  4. Flushes the state machine back to `MGR_IDLE` within 1 clock cycle.
+* **SPI Watchdog (`fifo_spi_mgr.v`):**
+  If the SPI controller fails to complete a transaction within 10 ms:
+  1. Forces physical Chip Select inactive: `cs_n <= 1'b1`.
+  2. Sets error status `8'hFF`.
+  3. Pushes the response token and returns to `ST_IDLE`.
+
+**Result:** Zero processor intervention is required to recover from sensor hot-unplugging or physical electrical faults.
+
+---
+
+## Prebuilt HDL Verilog Directory Tree (`prebuilt_hdl/`)
+
+> [!TIP]
+> **No Vitis HLS needed!** If you do not have Vitis HLS installed, you do not need to synthesize anything.
+> All pre-synthesized, silicon-verified Verilog `.v` netlists and `.dat` ROM initialization tables are provided directly in `prebuilt_hdl/`. You can import them straight into Vivado, Quartus, or any standard EDA tool.
+
+```
+vitis-sensor-hal/prebuilt_hdl/
+├── rtl/                          # Reusable Bus Managers & Physical Controllers
+│   ├── fifo_i2c_mgr.v            # 8-bit Register I2C Manager with 10ms Watchdog
+│   ├── fifo_i2c_mgr_16bit.v      # 16-bit Register I2C Manager with 10ms Watchdog
+│   ├── fifo_spi_mgr.v            # SPI Manager with 10ms Watchdog & Microsecond Timing
+│   ├── i2c_master.vhd            # Open-drain physical I2C controller
+│   ├── spi_master.vhd            # Physical SPI master controller
+│   ├── fwft_fifo.v               # Parameterized FWFT synchronous FIFO
+│   └── sensor_hub_top.v          # Unified 4-Sensor Hub Top-Level
+├── mpu6050/                      # InvenSense MPU-6050 6-DOF IMU Subsystem
+│   ├── mpu6050_driver.v          # Autonomous hardware driver wrapper
+│   └── *.v                       # All 31 pre-synthesized HLS Verilog modules
+├── bmp581/                       # Bosch BMP-581 High-Precision Barometer Subsystem
+│   ├── bmp581_driver.v           # Autonomous hardware driver wrapper
+│   └── *.v                       # All 26 pre-synthesized HLS Verilog modules
+├── vl53l1x/                      # STMicroelectronics VL53L1X ToF Distance Subsystem
+│   ├── vl53l1x_driver.v          # Autonomous hardware driver wrapper
+│   ├── *.dat                     # ROM calibration initialization tables
+│   └── *.v                       # All 43 pre-synthesized HLS Verilog modules
+└── pmw3901/                      # PixArt PMW3901 Optical Flow SPI Subsystem
+    ├── pmw3901_driver.v          # Autonomous hardware driver wrapper
+    ├── *.dat                     # Boot sequence ROM tables
+    └── *.v                       # All 7 pre-synthesized HLS Verilog modules
 ```
 
 ---
 
 ## Architectural Benchmark Comparison
 
-| Metric | Traditional Embedded (AXI IIC) | Hand-Rolled RTL FSM | **Vitis-Sensor-HAL (This Work)** |
+| Metric | Traditional CPU (AXI IIC / SPI) | Hand-Rolled RTL FSM | **Vitis-Sensor-HAL (This Work)** |
 | :--- | :---: | :---: | :---: |
 | **CPU Utilization** | 15% – 35% (Core load) | **0% (Pure Hardware)** | **0% (Pure Hardware)** |
-| **Sampling Jitter** | Unpredictable (OS/Interrupts) | Cycle-Deterministic | **Cycle-Deterministic** |
-| **Vendor C Code Reuse** | 100% | 0% (Manual FSM rewrite) | **100% (Drop-in C)** |
-| **Sensor Porting Effort** | Low (~1 hour) | Extremely High (2–3 weeks) | **Extremely Low (<15 mins)** |
-| **Multi-Slave Scaling** | Software bus arbitration | Complex RTL muxing | **Single FIFO packed token** |
-| **Hardware Bus Protection**| Software timeout | Manual watchdog | **Autonomous 10ms Watchdog** |
+| **Sampling Jitter** | Unpredictable (OS / Interrupts) | Cycle-Deterministic | **Cycle-Deterministic (<10 ns)** |
+| **Protocols Supported**| I2C, SPI | Single fixed protocol | **I2C (8/16-bit) + SPI (Mode 0)** |
+| **Vendor C Code Reuse** | 100% | 0% (Manual FSM rewrite) | **100% (Drop-in C/C++)** |
+| **Sensor Porting Effort**| Low (~1 hour) | Extremely High (2–3 weeks) | **Extremely Low (<15 mins)** |
+| **Hardware Bus Protection**| Software watchdog / ISR | Manual RTL timeout | **Autonomous 10 ms HW Watchdog** |
+| **Simultaneous Sensors** | CPU polling contention | Complex custom interconnect | **Concurrent Multi-Bus Hub** |
 
 ---
 
-## Repository Structure
+## Complete Repository Structure
 
 ```
 vitis-sensor-hal/
@@ -93,25 +157,46 @@ vitis-sensor-hal/
 │   ├── src/
 │   │   └── hls_sensor_hal.cpp     # Synthesizable C++ HAL implementation
 │   └── template/
-│       └── sensor_driver_template.c # 4-hook C template for Bosch, ST, TDK
-├── rtl/
-│   ├── fifo_i2c_mgr.v             # RTL Manager with watchdog & sticky ACK recovery
-│   ├── i2c_master.vhd             # Robust physical open-drain I2C bus controller
+│       └── sensor_driver_template.c # 4-hook C template for Bosch, ST, TDK, PixArt
+├── rtl/                           # Source RTL Modules
+│   ├── fifo_i2c_mgr.v             # 8-bit I2C Manager with 10ms watchdog
+│   ├── fifo_i2c_mgr_16bit.v       # 16-bit I2C Manager with 10ms watchdog
+│   ├── fifo_spi_mgr.v             # SPI Manager with 10ms watchdog & PMW3901 timing
+│   ├── i2c_master.vhd             # Robust physical open-drain I2C controller
+│   ├── spi_master.vhd             # Robust physical SPI controller
 │   ├── fwft_fifo.v                # Parameterized FWFT synchronous FIFO
-│   └── vitis_sensor_bridge_top.v  # Modular top-level bridge with IOBUFs
+│   ├── vitis_sensor_bridge_top.v  # Modular single-sensor bridge
+│   └── sensor_hub_top.v           # Unified 4-Sensor Hub Top-Level
+├── prebuilt_hdl/                  # Complete pre-synthesized Verilog for immediate use
+│   ├── mpu6050/                   # 31 Verilog modules
+│   ├── bmp581/                    # 26 Verilog modules
+│   ├── vl53l1x/                   # 43 Verilog modules + ROM tables
+│   ├── pmw3901/                   # 7 Verilog modules + ROM tables
+│   └── rtl/                       # All bus managers & controllers
 ├── examples/
-│   └── mpu6050/
-│       ├── hls/
-│       │   ├── mpu6050_iic.h      # Top-level HLS core declarations
-│       │   ├── mpu6050_iic.cpp    # Synthesizable MPU6050 driver wrapper
-│       │   ├── inv_mpu.h          # InvenSense vendor driver header
-│       │   ├── inv_mpu.c          # InvenSense vendor driver (96 KB official C)
-│       │   ├── tb_mpu6050.cpp     # HLS C-simulation testbench
-│       │   └── run_csynth.tcl     # Automated Vitis HLS synthesis script
-│       ├── sim/
-│       │   ├── tb_mpu6050_driver.v # Self-checking RTL behavioral testbench
-│       │   └── run_sim.tcl        # One-click Vivado simulation script
-│       └── mpu6050_subsystem_top.v # Complete standalone hardware wrapper
+│   ├── mpu6050/                   # InvenSense MPU-6050 (6-DOF Gyro + Accel)
+│   │   ├── hls/                   # Official C driver + Vitis HLS project
+│   │   ├── syn_verilog/           # Synthesized Verilog netlists
+│   │   ├── sim/                   # Testbench & simulation scripts
+│   │   └── mpu6050_driver.v       # Standalone subsystem wrapper
+│   ├── bmp581/                    # Bosch Sensortec BMP-581 (Baro + Temp)
+│   │   ├── hls/                   # Official C driver + Vitis HLS project
+│   │   ├── syn_verilog/           # Synthesized Verilog netlists
+│   │   ├── sim/                   # Testbench & simulation scripts
+│   │   └── bmp581_driver.v        # Standalone subsystem wrapper
+│   ├── vl53l1x/                   # STMicroelectronics VL53L1X (Laser ToF)
+│   │   ├── hls/                   # Official ULD API + Vitis HLS project
+│   │   ├── syn_verilog/           # Synthesized Verilog netlists + .dat ROMs
+│   │   ├── sim/                   # Testbench & simulation scripts
+│   │   └── vl53l1x_driver.v       # Standalone subsystem wrapper
+│   ├── pmw3901/                   # PixArt PMW3901 (Optical Flow SPI)
+│   │   ├── hls/                   # C++ SPI driver + Vitis HLS project
+│   │   ├── syn_verilog/           # Synthesized Verilog netlists + .dat ROMs
+│   │   ├── sim/                   # Testbench & simulation scripts
+│   │   └── pmw3901_driver.v       # Standalone subsystem wrapper
+│   └── sensor_hub/                # 4-Sensor Unified Concurrent Subsystem
+│       ├── sensor_hub_top.v       # Top-level multi-sensor integration
+│       └── sim/                   # Closed-loop 4-sensor multi-protocol testbench
 ├── docs/
 │   └── paper/
 │       ├── paper.tex              # Academic conference paper (IEEE LaTeX)
@@ -122,63 +207,36 @@ vitis-sensor-hal/
 
 ---
 
-## Porting a New Sensor in 4 Easy Steps
+## Supported Sensors & Specifications
 
-To add support for any new I2C sensor (e.g. Bosch BME280, ST LSM6DSO, or Honeywell HMC5883L):
-
-1. **Copy the vendor's official C driver files** into your HLS directory.
-2. **Implement the 4 HAL hook functions**:
-   ```c
-   int vendor_i2c_write(uint8_t dev_addr, uint8_t reg_addr, uint8_t len, const uint8_t *data) {
-       return hal_i2c_write(dev_addr, reg_addr, len, data);
-   }
-
-   int vendor_i2c_read(uint8_t dev_addr, uint8_t reg_addr, uint8_t len, uint8_t *data) {
-       return hal_i2c_read(dev_addr, reg_addr, len, data);
-   }
-
-   void vendor_delay_ms(uint32_t ms) {
-       hal_delay_ms(ms);
-   }
-
-   void vendor_get_ms(uint32_t *count) {
-       hal_get_uptime_ms(count);
-   }
-   ```
-3. **Call the vendor initialization and read functions** in your top-level HLS module:
-   ```cpp
-   void top_sensor_core(...) {
-       #pragma HLS INTERFACE ap_ctrl_none port=return
-       
-       static bool init = false;
-       if (!init) {
-           sensor_init();
-           init = true;
-       }
-       sensor_read_data(&data);
-   }
-   ```
-4. **Synthesize with Vitis HLS** and instantiate the exported IP alongside `vitis_sensor_bridge_top.v`. **Zero lines of Verilog need to be written or modified!**
+| Sensor | Protocol | Register Size | Native Output Telemetry | Format |
+| :--- | :---: | :---: | :--- | :--- |
+| **MPU-6050** | I2C (100 kHz) | 8-bit | Accel ($X, Y, Z$), Gyro ($X, Y, Z$), Temp | `sfix18_En11`, `sfix22_En16` |
+| **BMP-581** | I2C (100 kHz) | 8-bit | Pressure (Pa), Temp ($^\circ\text{C}$), Status | 32-bit Integer / Q24.8 |
+| **VL53L1X** | I2C (100 kHz) | **16-bit** | Distance (mm), Range Status, Driver Status | 16-bit unsigned (mm) |
+| **PMW3901** | **SPI Mode 0** (2 MHz)| 8-bit | Position ($X, Y$), Delta ($X, Y$), Squal | `sfix25_En16` ($\pm 256\,\text{m}$), 16-bit raw |
 
 ---
 
-## Silicon Validation (PYNQ-Z2 / Zynq-7000)
+## Silicon Validation (PYNQ-Z2 / AMD Zynq-7020)
 
-The reference implementation was validated in real silicon on the **PYNQ-Z2** (`xc7z020clg400-1`) interfacing with an InvenSense MPU-6050 IMU:
+The entire 4-sensor concurrent hub was integrated and validated on the **AMD Zynq-7020** (`xc7z020clg400-1`) on the **PYNQ-Z2** development board:
 
-* **Clock Frequency:** 100 MHz System Clock, 100 kHz standard I2C bus clock.
-* **Pin Routing:** Physically routed through Arduino Header pins `P15` (SCL) and `P16` (SDA).
-* **Live Telemetry:** Sensor updates streamed deterministically into a hardware Complementary Filter core, maintaining stable Roll/Pitch orientation with $1.0\,\text{g}$ gravity vector convergence and zero pipeline stalls.
+* **Clock Frequency:** 100 MHz Fabric Clock, 100 kHz I2C buses, 2 MHz SPI bus.
+* **Physical Pin Mapping:**
+  * **PMOD JA (I2C):** MPU-6050 (`Y18`/`U18`), BMP-581 (`Y19`/`U19`), VL53L1X (`Y16`/`W18`).
+  * **PMOD JB (SPI):** PMW3901 SCLK (`W14`), MOSI (`Y14`), MISO (`T11`), CS_N (`T10`).
+* **Processing System (PS) Offload:** All 4 sensors stream telemetry simultaneously into 21 parallel AXI GPIO blocks with **strictly 0.0% CPU utilization on the ARM Cortex-A9**.
 
 ---
 
 ## Citation
 
-If you use this framework in academic publications or commercial designs, please cite:
+If you use this framework or its prebuilt Verilog modules in your academic research or open-source projects, please cite:
 
 ```bibtex
-@inproceedings{tanay2026decoupled_hls_sensor_hal,
-  author    = {Tanay},
+@inproceedings{patnaik2026decoupled_hls_sensor_hal,
+  author    = {Patnaik, Tanay},
   title     = {A Decoupled HLS-to-RTL Streaming Architecture for Autonomous Zero-CPU Sensor Subsystems on FPGAs},
   booktitle = {Proceedings of the IEEE International Symposium on Field-Programmable Custom Computing Machines (FCCM)},
   year      = {2026}

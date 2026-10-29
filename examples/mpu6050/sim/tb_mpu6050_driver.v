@@ -12,13 +12,13 @@ module tb_mpu6050_driver;
     reg clk;
     reg rst_n;
 
-    wire signed [15:0] accel_x;
-    wire signed [15:0] accel_y;
-    wire signed [15:0] accel_z;
-    wire signed [15:0] gyro_x;
-    wire signed [15:0] gyro_y;
-    wire signed [15:0] gyro_z;
-    wire signed [15:0] temp_raw;
+    wire signed [17:0] accel_x;
+    wire signed [17:0] accel_y;
+    wire signed [17:0] accel_z;
+    wire signed [21:0] gyro_x;
+    wire signed [21:0] gyro_y;
+    wire signed [21:0] gyro_z;
+    wire signed [23:0] temp_raw;
 
     wire scl;
     wire sda;
@@ -81,9 +81,9 @@ module tb_mpu6050_driver;
         s_mock_regs[8'h3F] = 8'h40; // ACCEL_ZOUT_H
         s_mock_regs[8'h40] = 8'h00; // ACCEL_ZOUT_L
 
-        // Temperature: Raw = 43 (0x002B)
-        s_mock_regs[8'h41] = 8'h00; // TEMP_OUT_H
-        s_mock_regs[8'h42] = 8'h2B; // TEMP_OUT_L
+        // Temperature: Raw = 2500 (0x09C4) -> 43.88 deg C
+        s_mock_regs[8'h41] = 8'h09; // TEMP_OUT_H
+        s_mock_regs[8'h42] = 8'hC4; // TEMP_OUT_L
 
         // Gyro: X = +70 (0x0046), Y = -40 (0xFFD8), Z = +15 (0x000F)
         s_mock_regs[8'h43] = 8'h00; // GYRO_XOUT_H
@@ -239,7 +239,7 @@ module tb_mpu6050_driver;
         $display("[INFO] System Reset Released at %0t ps. Starting autonomous HLS boot...", $time);
 
         // Wait until HLS initializes the MPU-6050 and outputs valid sensor samples for all axes
-        while ((gyro_z === 16'sh0000 || gyro_z === 16'shxxxx || temp_raw === 16'shxxxx) && timeout_counter < 500000) begin
+        while ((gyro_z === 22'sh0000 || gyro_z === 22'shxxxx || temp_raw === 24'shxxxx) && timeout_counter < 500000) begin
             @(posedge clk);
             timeout_counter = timeout_counter + 1;
         end
@@ -249,23 +249,33 @@ module tb_mpu6050_driver;
         @(posedge clk);
 
         $display("\n------------------------------------------------------------------");
-        $display("[RESULTS] Received Sensor Outputs from HLS Core at %0t ps:", $time);
-        $display("  Accelerometer: X = %0d LSB, Y = %0d LSB, Z = %0d LSB",
-                 accel_x, accel_y, accel_z);
-        $display("  Gyroscope:     X = %0d LSB, Y = %0d LSB, Z = %0d LSB",
-                 gyro_x, gyro_y, gyro_z);
-        $display("  Temperature:   Raw = %0d", temp_raw);
+        $display("[RESULTS] Received Q-Format Outputs from HLS Core at %0t ps:", $time);
+        $display("  Accelerometer (sfix18_En11):");
+        $display("    X = %0d raw (%.4f m/s^2)", accel_x, $itor(accel_x)/2048.0);
+        $display("    Y = %0d raw (%.4f m/s^2)", accel_y, $itor(accel_y)/2048.0);
+        $display("    Z = %0d raw (%.4f m/s^2)", accel_z, $itor(accel_z)/2048.0);
+        $display("  Gyroscope (sfix22_En16):");
+        $display("    X = %0d raw (%.4f rad/s)", gyro_x, $itor(gyro_x)/65536.0);
+        $display("    Y = %0d raw (%.4f rad/s)", gyro_y, $itor(gyro_y)/65536.0);
+        $display("    Z = %0d raw (%.4f rad/s)", gyro_z, $itor(gyro_z)/65536.0);
+        $display("  Temperature (sfix24_En16):");
+        $display("    Temp = %0d raw (%.4f deg C)", temp_raw, $itor(temp_raw)/65536.0);
         $display("------------------------------------------------------------------");
 
-        // Validate results against mock sensor register values
-        if (accel_x == 1000 && accel_y == -500 && accel_z == 16384 &&
-            gyro_x == 70 && gyro_y == -40 && gyro_z == 15) begin
-            $display("\n>>> SUCCESS: All MPU-6050 sensor readings 100%% VERIFIED! <<<");
-            $display(">>> End-to-End Hardware Chain (HLS -> FIFOs -> Manager -> I2C Master -> Sensor) PASSED! <<<\n");
+        // Validate results against Attitude_Altitude1 physical Q-formats:
+        // Accel: X=1225 (~0.598 m/s^2), Y=-613 (~-0.299 m/s^2), Z=20084 (~9.807 m/s^2)
+        // Gyro:  X=4886 (~0.0746 rad/s), Y=-2793 (~-0.0426 rad/s), Z=1047 (~0.0160 rad/s)
+        // Temp:  2876066 (~43.885 deg C)
+        if (accel_x == 18'sd1225 && accel_y == -18'sd613 && accel_z == 18'sd20084 &&
+            gyro_x == 22'sd4886 && gyro_y == -22'sd2793 && gyro_z == 22'sd1047 &&
+            temp_raw == 24'sd2876066) begin
+            $display("\n>>> SUCCESS: All MPU-6050 Q-format sensor readings 100%% VERIFIED! <<<");
+            $display(">>> (sfix18_En11 Accel, sfix22_En16 Gyro, sfix24_En16 Temp) PASSED! <<<\n");
         end else begin
-            $display("\n>>> FAILURE: Mismatch in sensor readings! <<<");
-            $display("  Expected Accel: X=1000, Y=-500, Z=16384");
-            $display("  Expected Gyro:  X=70, Y=-40, Z=15\n");
+            $display("\n>>> FAILURE: Mismatch in Q-format sensor readings! <<<");
+            $display("  Expected Accel: X=1225, Y=-613, Z=20084");
+            $display("  Expected Gyro:  X=4886, Y=-2793, Z=1047");
+            $display("  Expected Temp:  2876066\n");
         end
 
         #200;
