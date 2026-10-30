@@ -1,4 +1,11 @@
 `timescale 1ns / 1ps
+// ============================================================================
+// Author: Tanay Patnaik (IIT Madras)
+// Module: fifo_i2c_manager
+// Project: Autonomous Zero-CPU Sensor Hub (Vitis-Sensor-HAL)
+// Target: AMD Zynq-7000 / PYNQ-Z2
+// Description: Autonomous 8-bit register address I2C FIFO bus manager with 10ms watchdog
+// ============================================================================
 //////////////////////////////////////////////////////////////////////////////////
 // Module Name: fifo_i2c_manager (in fifo_i2c_mgr.v)
 // Description: Bridges HLS streaming FIFOs (cmd_fifo, resp_fifo) to the physical

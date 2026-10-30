@@ -1,4 +1,11 @@
 `timescale 1ns / 1ps
+// ============================================================================
+// Author: Tanay Patnaik (IIT Madras)
+// Module: fifo_i2c_manager_16bit
+// Project: Autonomous Zero-CPU Sensor Hub (Vitis-Sensor-HAL)
+// Target: AMD Zynq-7000 / PYNQ-Z2
+// Description: Autonomous 16-bit register address I2C FIFO bus manager with 10ms watchdog for VL53L1X
+// ============================================================================
 //////////////////////////////////////////////////////////////////////////////////
 // Module Name: fifo_i2c_manager_16bit (in fifo_i2c_mgr_16bit.v)
 // Description: Bridges 16-bit register address HLS streaming FIFOs (VL53L1X ToF)

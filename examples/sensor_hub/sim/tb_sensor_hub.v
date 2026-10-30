@@ -1,4 +1,11 @@
 `timescale 1ns / 1ps
+// ============================================================================
+// Author: Tanay Patnaik (IIT Madras)
+// Module: tb_sensor_hub
+// Project: Autonomous Zero-CPU Sensor Hub (Vitis-Sensor-HAL)
+// Target: AMD Zynq-7000 / PYNQ-Z2
+// Description: Self-checking behavioral multi-sensor closed-loop testbench
+// ============================================================================
 `define SIMULATION 1
 //////////////////////////////////////////////////////////////////////////////////
 // Testbench: tb_sensor_hub

@@ -1,4 +1,11 @@
 `timescale 1ns / 1ps
+// ============================================================================
+// Author: Tanay Patnaik (IIT Madras)
+// Module: fifo_spi_manager
+// Project: Autonomous Zero-CPU Sensor Hub (Vitis-Sensor-HAL)
+// Target: AMD Zynq-7000 / PYNQ-Z2
+// Description: Autonomous SPI FIFO bus manager with 10ms hardware watchdog and PMW3901 timing
+// ============================================================================
 //////////////////////////////////////////////////////////////////////////////////
 // Module Name: fifo_spi_manager (in fifo_spi_mgr.v)
 // Description: Bridges HLS streaming FIFOs (cmd_fifo, resp_fifo) to Scott Larson's

@@ -1,4 +1,11 @@
 `timescale 1ns / 1ps
+// ============================================================================
+// Author: Tanay Patnaik (IIT Madras)
+// Module: sensor_hub_top
+// Project: Autonomous Zero-CPU Sensor Hub (Vitis-Sensor-HAL)
+// Target: AMD Zynq-7000 / PYNQ-Z2
+// Description: Multi-Sensor Autonomous Hardware Hub for MPU-6050, BMP-581, VL53L1X, and PMW3901
+// ============================================================================
 //////////////////////////////////////////////////////////////////////////////////
 // Module Name: sensor_hub_top (in sensor_hub_top.v)
 // Description: Multi-Sensor Autonomous Flight Hardware Hub.

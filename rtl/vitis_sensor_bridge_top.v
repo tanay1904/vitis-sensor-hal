@@ -1,4 +1,11 @@
 `timescale 1ns / 1ps
+// ============================================================================
+// Author: Tanay Patnaik (IIT Madras)
+// Module: vitis_sensor_bridge_top
+// Project: Autonomous Zero-CPU Sensor Hub (Vitis-Sensor-HAL)
+// Target: AMD Zynq-7000 / PYNQ-Z2
+// Description: Autonomous top-level hardware bridge for Vitis HLS sensor cores
+// ============================================================================
 //////////////////////////////////////////////////////////////////////////////////
 // Module Name: vitis_sensor_bridge_top
 // Description: Autonomous hardware bridge connecting any Vitis HLS Sensor Core
