@@ -197,10 +197,6 @@ vitis-sensor-hal/
 │   └── sensor_hub/                # 4-Sensor Unified Concurrent Subsystem
 │       ├── sensor_hub_top.v       # Top-level multi-sensor integration
 │       └── sim/                   # Closed-loop 4-sensor multi-protocol testbench
-├── docs/
-│   └── paper/
-│       ├── paper.tex              # Academic conference paper (IEEE LaTeX)
-│       └── paper.md               # Academic conference paper (Markdown)
 ├── LICENSE                        # MIT License
 └── README.md
 ```
@@ -227,21 +223,6 @@ The entire 4-sensor concurrent hub was integrated and validated on the **AMD Zyn
   * **PMOD JA (I2C):** MPU-6050 (`Y18`/`U18`), BMP-581 (`Y19`/`U19`), VL53L1X (`Y16`/`W18`).
   * **PMOD JB (SPI):** PMW3901 SCLK (`W14`), MOSI (`Y14`), MISO (`T11`), CS_N (`T10`).
 * **Processing System (PS) Offload:** All 4 sensors stream telemetry simultaneously into 21 parallel AXI GPIO blocks with **strictly 0.0% CPU utilization on the ARM Cortex-A9**.
-
----
-
-## Citation
-
-If you use this framework or its prebuilt Verilog modules in your academic research or open-source projects, please cite:
-
-```bibtex
-@inproceedings{patnaik2026decoupled_hls_sensor_hal,
-  author    = {Patnaik, Tanay},
-  title     = {A Decoupled HLS-to-RTL Streaming Architecture for Autonomous Zero-CPU Sensor Subsystems on FPGAs},
-  booktitle = {Proceedings of the IEEE International Symposium on Field-Programmable Custom Computing Machines (FCCM)},
-  year      = {2026}
-}
-```
 
 ---
 
