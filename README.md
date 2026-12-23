@@ -49,7 +49,7 @@ When interfacing digital sensors (IMUs, barometers, Time-of-Flight rangefinders,
 |                            (Hardware FWFT Streaming FIFOs)                              |
 |                                                                                         |
 |   - Parameterized First-Word Fall-Through (FWFT) isolation (fwft_fifo.v)                |
-|   - 32-bit Packed Token: [31:24] Data | [23:16] RegAddr | [14:8] DevAddr | [0] R/W       |
+|   - 32-bit Packed Token: [31:24] Data | [23:16] RegAddr | [14:8] DevAddr | [4:1] Len-1 | [0] R/W |
 |   - Isolates high-speed HLS clock domains from physical bus clock domains               |
 +─────────────────────────────────┬───────────────────────────────────────────────────────+
                                   │
@@ -207,7 +207,7 @@ vitis-sensor-hal/
 
 | Sensor | Protocol | Register Size | Native Output Telemetry | Format |
 | :--- | :---: | :---: | :--- | :--- |
-| **MPU-6050** | I2C (100 kHz) | 8-bit | Accel ($X, Y, Z$), Gyro ($X, Y, Z$), Temp | `sfix18_En11`, `sfix22_En16` |
+| **MPU-6050** | I2C (100 kHz, Burst) | 8-bit | Accel ($X, Y, Z$), Gyro ($X, Y, Z$), Temp | `16-bit signed` raw LSB |
 | **BMP-581** | I2C (100 kHz) | 8-bit | Pressure (Pa), Temp ($^\circ\text{C}$), Status | 32-bit Integer / Q24.8 |
 | **VL53L1X** | I2C (100 kHz) | **16-bit** | Distance (mm), Range Status, Driver Status | 16-bit unsigned (mm) |
 | **PMW3901** | **SPI Mode 0** (2 MHz)| 8-bit | Position ($X, Y$), Delta ($X, Y$), Squal | `sfix25_En16` ($\pm 256\,\text{m}$), 16-bit raw |

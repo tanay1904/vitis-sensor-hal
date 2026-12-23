@@ -28,14 +28,14 @@ module sensor_hub_top #(
     input  wire        clk,
     input  wire        rst_n,
 
-    // --- MPU-6050 6-DOF IMU Outputs (Attitude_Altitude1 Q-Formats) ---
-    output wire [17:0] mpu_accel_x,     // sfix18_En11 (m/s^2)
-    output wire [17:0] mpu_accel_y,     // sfix18_En11 (m/s^2)
-    output wire [17:0] mpu_accel_z,     // sfix18_En11 (m/s^2)
-    output wire [21:0] mpu_gyro_x,      // sfix22_En16 (rad/s)
-    output wire [21:0] mpu_gyro_y,      // sfix22_En16 (rad/s)
-    output wire [21:0] mpu_gyro_z,      // sfix22_En16 (rad/s)
-    output wire [23:0] mpu_temp_raw,    // sfix24_En16 (deg C)
+    // --- MPU-6050 6-DOF IMU Outputs (16-bit raw signed LSB) ---
+    output wire [15:0] mpu_accel_x,
+    output wire [15:0] mpu_accel_y,
+    output wire [15:0] mpu_accel_z,
+    output wire [15:0] mpu_gyro_x,
+    output wire [15:0] mpu_gyro_y,
+    output wire [15:0] mpu_gyro_z,
+    output wire [15:0] mpu_temp_raw,
 
     // MPU-6050 Dedicated I2C Bus
     inout  wire        mpu_scl,
