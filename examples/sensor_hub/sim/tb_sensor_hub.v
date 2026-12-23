@@ -21,10 +21,10 @@ module tb_sensor_hub;
     reg clk;
     reg rst_n;
 
-    // MPU-6050 outputs
-    wire signed [17:0] mpu_accel_x, mpu_accel_y, mpu_accel_z;
-    wire signed [21:0] mpu_gyro_x, mpu_gyro_y, mpu_gyro_z;
-    wire signed [23:0] mpu_temp_raw;
+    // MPU-6050 outputs (16-bit raw signed LSB)
+    wire signed [15:0] mpu_accel_x, mpu_accel_y, mpu_accel_z;
+    wire signed [15:0] mpu_gyro_x, mpu_gyro_y, mpu_gyro_z;
+    wire signed [15:0] mpu_temp_raw;
     wire mpu_scl, mpu_sda;
     pullup(mpu_scl);
     pullup(mpu_sda);
@@ -112,7 +112,7 @@ module tb_sensor_hub;
 
     reg [3:0] mpu_bit = 0;
     reg [7:0] mpu_shift = 0;
-    reg [2:0] mpu_state = 0;
+    reg [3:0] mpu_state = 0;
     reg       mpu_rw = 0;
 
     always @(negedge mpu_sda) if (mpu_scl === 1'b1) begin mpu_state <= 1; mpu_bit <= 0; mpu_sda_drive <= 0; end
@@ -139,8 +139,17 @@ module tb_sensor_hub;
                 if (mpu_bit == 7) begin mpu_regs[mpu_reg_ptr] <= {mpu_shift[7:1], mpu_sda}; mpu_state <= 6; end
                 else mpu_bit <= mpu_bit + 1;
             end
-            6: begin mpu_bit <= 0; mpu_state <= 0; end
-            7: begin if (mpu_bit == 7) mpu_state <= 0; else mpu_bit <= mpu_bit + 1; end
+            6: begin mpu_bit <= 0; mpu_reg_ptr <= mpu_reg_ptr + 1'b1; mpu_state <= 5; end
+            7: begin if (mpu_bit == 7) begin mpu_bit <= 0; mpu_state <= 8; end else mpu_bit <= mpu_bit + 1; end
+            8: begin
+                if (mpu_sda === 1'b0) begin
+                    mpu_reg_ptr <= mpu_reg_ptr + 1'b1;
+                    mpu_bit     <= 0;
+                    mpu_state   <= 7;
+                end else begin
+                    mpu_state   <= 0;
+                end
+            end
         endcase
     end
 
@@ -331,7 +340,7 @@ module tb_sensor_hub;
         $display("[INFO] System Reset Released at %0t ps. Starting parallel sensor engines...", $time);
 
         // Wait for sensors to produce valid data
-        while ((mpu_gyro_z === 22'sh0000 || bmp_status !== 8'h00 || tof_distance_mm === 16'h0000 || tof_range_status === 8'hff) && timeout_counter < 600000) begin
+        while ((mpu_gyro_z === 16'sd0 || mpu_temp_raw === 16'sd0 || bmp_status !== 8'h00 || tof_distance_mm === 16'h0000 || tof_range_status === 8'hff) && timeout_counter < 600000) begin
             @(posedge clk);
             timeout_counter = timeout_counter + 1;
         end
@@ -341,20 +350,20 @@ module tb_sensor_hub;
 
         $display("\n------------------------------------------------------------------");
         $display("[RESULTS] Multi-Sensor Autonomous Hub Outputs at %0t ps:", $time);
-        $display("  [MPU-6050] Accel (sfix18_En11): X=%.4f, Y=%.4f, Z=%.4f m/s^2",
-                 $itor(mpu_accel_x)/2048.0, $itor(mpu_accel_y)/2048.0, $itor(mpu_accel_z)/2048.0);
-        $display("             Gyro  (sfix22_En16): X=%.4f, Y=%.4f, Z=%.4f rad/s",
-                 $itor(mpu_gyro_x)/65536.0, $itor(mpu_gyro_y)/65536.0, $itor(mpu_gyro_z)/65536.0);
-        $display("             Temp  (sfix24_En16): %.4f deg C", $itor(mpu_temp_raw)/65536.0);
+        $display("  [MPU-6050] Accel (16-bit raw): X=%0d, Y=%0d, Z=%0d",
+                 mpu_accel_x, mpu_accel_y, mpu_accel_z);
+        $display("             Gyro  (16-bit raw): X=%0d, Y=%0d, Z=%0d",
+                 mpu_gyro_x, mpu_gyro_y, mpu_gyro_z);
+        $display("             Temp  (16-bit raw): %0d deg C", mpu_temp_raw);
         $display("  [BMP-581]  Pressure=%0d Pa (Raw Q26.6=%0d) | Temp Q16.16=%0d (%.2f C) | Status=0x%02X",
                  bmp_pressure_pa, bmp_pressure_raw, bmp_temp_c, $itor($signed(bmp_temp_c))/65536.0, bmp_status);
         $display("  [VL53L1X]  Distance=%0d mm (%.3f m) | Range Status=0x%02X | Core Status=0x%02X",
                  tof_distance_mm, $itor(tof_distance_mm)/1000.0, tof_range_status, tof_status);
         $display("------------------------------------------------------------------");
 
-        if (mpu_accel_x == 18'sd1225 && mpu_accel_y == -18'sd613 && mpu_accel_z == 18'sd20084 &&
-            mpu_gyro_x == 22'sd4886 && mpu_gyro_y == -22'sd2793 && mpu_gyro_z == 22'sd1047 &&
-            mpu_temp_raw == 24'sd2876066 &&
+        if (mpu_accel_x == 16'sd1000 && mpu_accel_y == -16'sd500 && mpu_accel_z == 16'sd16384 &&
+            mpu_gyro_x == 16'sd70 && mpu_gyro_y == -16'sd40 && mpu_gyro_z == 16'sd15 &&
+            mpu_temp_raw == 16'sd43 &&
             bmp_pressure_raw == 32'd6478400 && bmp_temp_raw == 32'd1638400 &&
             tof_distance_mm == 16'd1500 && tof_range_status == 8'h00) begin
             $display("\n>>> ALL 3 SENSORS 100%% VERIFIED CONCURRENTLY IN HARDWARE! <<<");
