@@ -157,7 +157,7 @@ vitis-sensor-hal/
 │   ├── src/
 │   │   └── hls_sensor_hal.cpp     # Synthesizable C++ HAL implementation
 │   └── template/
-│       └── sensor_driver_template.c # 4-hook C template for Bosch, ST, TDK, PixArt
+│       └── sensor_driver_template.cpp # 4-hook C++ template for Bosch, ST, TDK, PixArt
 ├── rtl/                           # Source RTL Modules
 │   ├── fifo_i2c_mgr.v             # 8-bit I2C Manager with 10ms watchdog
 │   ├── fifo_i2c_mgr_16bit.v       # 16-bit I2C Manager with 10ms watchdog
@@ -228,7 +228,7 @@ The entire 4-sensor concurrent hub was integrated and validated on the **AMD Zyn
 
 ## Porting New Sensors & Contributing
 
-To add a new sensor using [`hal/template/sensor_driver_template.c`](hal/template/sensor_driver_template.c):
+To add a new sensor using [`hal/template/sensor_driver_template.cpp`](hal/template/sensor_driver_template.cpp):
 1. Strip out **function pointers, callbacks, and dynamic memory allocation** (`malloc`/`free`) from the vendor C driver, since Vitis HLS cannot synthesize indirect calls or heap allocation.
 2. Route all register I/O and delays directly to `hal_write()`, `hal_read()`, and `hal_delay_us()`.
 3. Synthesize to Verilog with `config_rtl -reset all` and connect the `ap_fifo` ports to the matching bus manager (`fifo_i2c_mgr.v`, `fifo_i2c_mgr_16bit.v`, or `fifo_spi_mgr.v`).
