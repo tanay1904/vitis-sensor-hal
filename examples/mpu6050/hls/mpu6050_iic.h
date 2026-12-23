@@ -16,10 +16,10 @@
 
 // --- Command and Response Packet definitions for FIFO Streaming ---
 struct i2c_cmd_t {
-    ap_uint<1> is_read;  // 0 = write transaction, 1 = read transaction
-    ap_uint<7> dev_addr; // 7-bit I2C slave address (0x68)
-    ap_uint<8> reg_addr; // Sensor register address
-    ap_uint<8> data;     // Data byte to write (ignored on read)
+    ap_uint<8> flags;    // [0]=is_read, [4:1]=len_m1 (0=>1 byte, 15=>16 bytes), [7:5]=0
+    ap_uint<8> dev_addr; // [14:8]  7-bit I2C slave address (0x68)
+    ap_uint<8> reg_addr; // [23:16] Starting sensor register address
+    ap_uint<8> data;     // [31:24] Data byte to write (ignored on read)
 };
 
 struct i2c_resp_t {

@@ -7,24 +7,21 @@
 
 `timescale 1 ns / 1 ps 
 
-module top_mpu6050_iic_i2c_transaction (
+module top_mpu6050_iic_inv_i2c_write_1 (
         ap_clk,
         ap_rst,
         ap_start,
         ap_done,
         ap_idle,
         ap_ready,
-        cmd_is_read,
-        cmd_reg_addr,
-        cmd_data,
+        p_read,
         cmd_fifo_1_din,
         cmd_fifo_1_full_n,
         cmd_fifo_1_write,
         resp_fifo_1_dout,
         resp_fifo_1_empty_n,
         resp_fifo_1_read,
-        ap_return_0,
-        ap_return_1
+        ap_return
 );
 
 parameter    ap_ST_fsm_state1 = 2'd1;
@@ -36,25 +33,21 @@ input   ap_start;
 output   ap_done;
 output   ap_idle;
 output   ap_ready;
-input  [0:0] cmd_is_read;
-input  [6:0] cmd_reg_addr;
-input  [7:0] cmd_data;
+input  [7:0] p_read;
 output  [31:0] cmd_fifo_1_din;
 input   cmd_fifo_1_full_n;
 output   cmd_fifo_1_write;
 input  [15:0] resp_fifo_1_dout;
 input   resp_fifo_1_empty_n;
 output   resp_fifo_1_read;
-output  [7:0] ap_return_0;
-output  [7:0] ap_return_1;
+output  [0:0] ap_return;
 
 reg ap_done;
 reg ap_idle;
 reg ap_ready;
 reg cmd_fifo_1_write;
 reg resp_fifo_1_read;
-reg[7:0] ap_return_0;
-reg[7:0] ap_return_1;
+reg[0:0] ap_return;
 
 (* fsm_encoding = "none" *) reg   [1:0] ap_CS_fsm;
 wire    ap_CS_fsm_state1;
@@ -62,18 +55,17 @@ reg    cmd_fifo_1_blk_n;
 reg    resp_fifo_1_blk_n;
 wire    ap_CS_fsm_state2;
 reg    ap_block_state1;
-wire   [7:0] cmd_reg_addr_cast_fu_75_p1;
-wire   [7:0] tmp_status_V_fu_92_p1;
-reg   [7:0] ap_return_0_preg;
-reg   [7:0] ap_return_1_preg;
+wire   [31:0] shl_ln_fu_51_p3;
+wire   [7:0] trunc_ln145_fu_66_p1;
+wire   [0:0] icmp_ln76_fu_70_p2;
+reg   [0:0] ap_return_preg;
 reg   [1:0] ap_NS_fsm;
 wire    ap_ce_reg;
 
 // power-on initialization
 initial begin
 #0 ap_CS_fsm = 2'd1;
-#0 ap_return_0_preg = 8'd0;
-#0 ap_return_1_preg = 8'd0;
+#0 ap_return_preg = 1'd0;
 end
 
 always @ (posedge ap_clk) begin
@@ -86,20 +78,10 @@ end
 
 always @ (posedge ap_clk) begin
     if (ap_rst == 1'b1) begin
-        ap_return_0_preg <= 8'd0;
+        ap_return_preg <= 1'd0;
     end else begin
         if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
-            ap_return_0_preg <= tmp_status_V_fu_92_p1;
-        end
-    end
-end
-
-always @ (posedge ap_clk) begin
-    if (ap_rst == 1'b1) begin
-        ap_return_1_preg <= 8'd0;
-    end else begin
-        if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
-            ap_return_1_preg <= {{resp_fifo_1_dout[15:8]}};
+            ap_return_preg <= icmp_ln76_fu_70_p2;
         end
     end
 end
@@ -130,17 +112,9 @@ end
 
 always @ (*) begin
     if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
-        ap_return_0 = tmp_status_V_fu_92_p1;
+        ap_return = icmp_ln76_fu_70_p2;
     end else begin
-        ap_return_0 = ap_return_0_preg;
-    end
-end
-
-always @ (*) begin
-    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
-        ap_return_1 = {{resp_fifo_1_dout[15:8]}};
-    end else begin
-        ap_return_1 = ap_return_1_preg;
+        ap_return = ap_return_preg;
     end
 end
 
@@ -206,10 +180,12 @@ always @ (*) begin
     ap_block_state1 = ((ap_start == 1'b0) | (cmd_fifo_1_full_n == 1'b0));
 end
 
-assign cmd_fifo_1_din = {{{{cmd_data}, {cmd_reg_addr_cast_fu_75_p1}}, {15'd13312}}, {cmd_is_read}};
+assign cmd_fifo_1_din = (shl_ln_fu_51_p3 | 32'd7038976);
 
-assign cmd_reg_addr_cast_fu_75_p1 = cmd_reg_addr;
+assign icmp_ln76_fu_70_p2 = ((trunc_ln145_fu_66_p1 != 8'd0) ? 1'b1 : 1'b0);
 
-assign tmp_status_V_fu_92_p1 = resp_fifo_1_dout[7:0];
+assign shl_ln_fu_51_p3 = {{p_read}, {24'd0}};
 
-endmodule //top_mpu6050_iic_i2c_transaction
+assign trunc_ln145_fu_66_p1 = resp_fifo_1_dout[7:0];
+
+endmodule //top_mpu6050_iic_inv_i2c_write_1

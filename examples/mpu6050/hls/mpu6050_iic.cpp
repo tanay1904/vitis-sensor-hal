@@ -48,17 +48,35 @@ extern "C" {
 int inv_i2c_write(unsigned char slave_addr, unsigned char reg_addr,
                   unsigned char length, unsigned char const *data)
 {
-    for (unsigned char i = 0; i < length; i++) {
+    unsigned char offset = 0;
+    while (offset < length) {
         #pragma HLS PIPELINE off
+        unsigned char rem   = length - offset;
+        unsigned char chunk = (rem > 16) ? 16 : rem;
+
         i2c_cmd_t cmd;
-        cmd.is_read  = 0;
+        cmd.flags    = (((ap_uint<8>)(chunk - 1)) << 1); // is_read=0, len_m1=chunk-1
         cmd.dev_addr = slave_addr;
-        cmd.reg_addr = (ap_uint<8>)(reg_addr + i);
-        cmd.data     = data[i];
-        i2c_resp_t resp = i2c_transaction(cmd);
+        cmd.reg_addr = (ap_uint<8>)(reg_addr + offset);
+        cmd.data     = data[offset];
+        cmd_fifo.write(cmd);
+
+        for (unsigned char i = 1; i < chunk; i++) {
+            #pragma HLS PIPELINE off
+            i2c_cmd_t cont;
+            cont.flags    = 0;
+            cont.dev_addr = slave_addr;
+            cont.reg_addr = 0;
+            cont.data     = data[offset + i];
+            cmd_fifo.write(cont);
+        }
+
+        ap_wait();
+        i2c_resp_t resp = resp_fifo.read();
         if (resp.status != 0) {
             return -1;
         }
+        offset += chunk;
     }
     return 0;
 }
@@ -66,18 +84,29 @@ int inv_i2c_write(unsigned char slave_addr, unsigned char reg_addr,
 int inv_i2c_read(unsigned char slave_addr, unsigned char reg_addr,
                  unsigned char length, unsigned char *data)
 {
-    for (unsigned char i = 0; i < length; i++) {
+    unsigned char offset = 0;
+    while (offset < length) {
         #pragma HLS PIPELINE off
+        unsigned char rem   = length - offset;
+        unsigned char chunk = (rem > 16) ? 16 : rem;
+
         i2c_cmd_t cmd;
-        cmd.is_read  = 1;
+        cmd.flags    = (((ap_uint<8>)(chunk - 1)) << 1) | 0x01; // is_read=1, len_m1=chunk-1
         cmd.dev_addr = slave_addr;
-        cmd.reg_addr = (ap_uint<8>)(reg_addr + i);
+        cmd.reg_addr = (ap_uint<8>)(reg_addr + offset);
         cmd.data     = 0;
-        i2c_resp_t resp = i2c_transaction(cmd);
-        if (resp.status != 0) {
-            return -1;
+        cmd_fifo.write(cmd);
+
+        ap_wait();
+        for (unsigned char i = 0; i < chunk; i++) {
+            #pragma HLS PIPELINE off
+            i2c_resp_t resp = resp_fifo.read();
+            if (resp.status != 0) {
+                return -1;
+            }
+            data[offset + i] = resp.data;
         }
-        data[i] = resp.data;
+        offset += chunk;
     }
     return 0;
 }

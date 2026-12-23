@@ -80,18 +80,20 @@ module tb_mpu6050_driver;
     reg [3:0] s_bit   = 4'd0;
     reg [7:0] s_shift = 8'd0;
     reg [6:0] s_addr  = 7'd0;
-    reg       s_rw    = 1'b0;
+    reg       s_rw            = 1'b0;
+    reg       s_mstr_ack_nack = 1'b1;
 
-    localparam SLV_IDLE     = 3'd0;
-    localparam SLV_ADDR     = 3'd1;
-    localparam SLV_ACK_ADDR = 3'd2;
-    localparam SLV_REG      = 3'd3;
-    localparam SLV_ACK_REG  = 3'd4;
-    localparam SLV_DATA_WR  = 3'd5;
-    localparam SLV_ACK_WR   = 3'd6;
-    localparam SLV_DATA_RD  = 3'd7;
+    localparam SLV_IDLE     = 4'd0;
+    localparam SLV_ADDR     = 4'd1;
+    localparam SLV_ACK_ADDR = 4'd2;
+    localparam SLV_REG      = 4'd3;
+    localparam SLV_ACK_REG  = 4'd4;
+    localparam SLV_DATA_WR  = 4'd5;
+    localparam SLV_ACK_WR   = 4'd6;
+    localparam SLV_DATA_RD  = 4'd7;
+    localparam SLV_MSTR_ACK = 4'd8;
 
-    reg [2:0] slv_state = SLV_IDLE;
+    reg [3:0] slv_state = SLV_IDLE;
 
     always @(negedge sda) begin
         if (scl === 1'b1) begin
@@ -129,6 +131,9 @@ module tb_mpu6050_driver;
                     s_mock_regs[slave_reg_ptr] <= {s_shift[6:0], sda};
                     slave_reg_ptr <= slave_reg_ptr + 1'b1;
                 end
+            end
+            SLV_MSTR_ACK: begin
+                s_mstr_ack_nack <= sda; // 0 = Master ACK (continue burst), 1 = NACK (stop)
             end
             default: ;
         endcase
@@ -198,11 +203,24 @@ module tb_mpu6050_driver;
                 if (s_bit == 4'd7) begin
                     slave_sda_drive <= 1'b0;
                     slave_reg_ptr   <= slave_reg_ptr + 1'b1;
-                    slv_state       <= SLV_IDLE;
+                    slv_state       <= SLV_MSTR_ACK;
                     s_bit           <= 4'd0;
                 end else begin
                     s_bit         <= s_bit + 1'b1;
                     slave_sda_val <= s_shift[6 - s_bit];
+                end
+            end
+            SLV_MSTR_ACK: begin
+                if (s_mstr_ack_nack == 1'b0) begin
+                    // Master ACKed: stream next sequential register byte
+                    s_shift         <= s_mock_regs[slave_reg_ptr];
+                    slave_sda_drive <= 1'b1;
+                    slave_sda_val   <= s_mock_regs[slave_reg_ptr][7];
+                    slv_state       <= SLV_DATA_RD;
+                    s_bit           <= 4'd0;
+                end else begin
+                    slave_sda_drive <= 1'b0;
+                    slv_state       <= SLV_IDLE;
                 end
             end
             default: ;
