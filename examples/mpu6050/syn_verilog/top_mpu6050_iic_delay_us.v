@@ -24,16 +24,16 @@ output   s_uptime_us_o_ap_vld;
 
 reg[31:0] s_uptime_us_o;
 
-wire   [31:0] add_ln23_fu_20_p2;
+wire   [31:0] add_ln22_fu_20_p2;
 wire   [31:0] num_us_cast_fu_12_p1;
 
 always @ (*) begin
-    s_uptime_us_o = add_ln23_fu_20_p2;
+    s_uptime_us_o = add_ln22_fu_20_p2;
 end
 
 assign s_uptime_us_o_ap_vld = 1'b1;
 
-assign add_ln23_fu_20_p2 = (s_uptime_us_i + num_us_cast_fu_12_p1);
+assign add_ln22_fu_20_p2 = (s_uptime_us_i + num_us_cast_fu_12_p1);
 
 assign ap_ready = 1'b1;
 

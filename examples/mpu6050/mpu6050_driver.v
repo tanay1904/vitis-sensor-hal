@@ -28,17 +28,14 @@ module top_mpu6050_driver #(
        X_INTERFACE_PARAMETER = "POLARITY ACTIVE_LOW" *)
     input  wire        rst_n,
 
-    // Calibrated sensor outputs from HLS core in physical Q-formats (matching Attitude_Altitude1):
-    // Accel: sfix18_En11 (m/s^2)
-    output wire [17:0] accel_x,
-    output wire [17:0] accel_y,
-    output wire [17:0] accel_z,
-    // Gyro:  sfix22_En16 (rad/s)
-    output wire [21:0] gyro_x,
-    output wire [21:0] gyro_y,
-    output wire [21:0] gyro_z,
-    // Temp:  sfix24_En16 (deg C)
-    output wire [23:0] temp_raw,
+    // Raw 16-bit sensor outputs from HLS core
+    output wire [15:0] accel_x,
+    output wire [15:0] accel_y,
+    output wire [15:0] accel_z,
+    output wire [15:0] gyro_x,
+    output wire [15:0] gyro_y,
+    output wire [15:0] gyro_z,
+    output wire [15:0] temp_raw,
 
     // I2C physical bus
     inout  wire        scl,
@@ -99,7 +96,7 @@ module top_mpu6050_driver #(
         .gyro_x              (gyro_x),
         .gyro_y              (gyro_y),
         .gyro_z              (gyro_z),
-        .temp_degc           (temp_raw),
+        .temp_raw            (temp_raw),
         .cmd_fifo_1_din      (hls_cmd_din),
         .cmd_fifo_1_full_n   (~cmd_fifo_full),
         .cmd_fifo_1_write    (hls_cmd_wr),
