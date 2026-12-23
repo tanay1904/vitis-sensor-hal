@@ -226,5 +226,19 @@ The entire 4-sensor concurrent hub was integrated and validated on the **AMD Zyn
 
 ---
 
+## Changelog
+
+* **v1.2 — I2C Burst Support, Full RTL Reset & 16-bit MPU-6050 Sync**
+  * Added 1–16 byte I2C burst read/write support (`[4:1] Len-1` in the 32-bit command token) across `fifo_i2c_mgr.v`, `mpu6050_iic.h/cpp`, and both C++ (`csim`) and Verilog (`tb_mpu6050_driver.v`) testbenches.
+  * Enabled `config_rtl -reset all` in Vitis HLS so `is_initialized` and output registers reset cleanly on `ap_rst` (verified mid-run reset and recovery in Vivado `xsim`).
+  * Unified MPU-6050 HLS, `syn_verilog/`, `prebuilt_hdl/`, `mpu6050_driver.v`, and `sensor_hub_top.v` on 16-bit raw outputs; boot + first sample time in simulation improved from `427.93 us` to `285.15 us`.
+* **v1.1 — Multi-Protocol Expansion & Watchdogs**
+  * Added 16-bit I2C addressing (`VL53L1X`), Bosch `BMP-581`, and SPI Mode 0 (`PMW3901`) with 10 ms hardware watchdog protection on every bus manager.
+  * Added the `prebuilt_hdl/` Verilog/ROM tree and `sensor_hub_top.v` 4-sensor concurrent hub.
+* **v1.0 — Initial Release**
+  * Decoupled 32-bit Command / 16-bit Response `hls::stream` (`ap_fifo`) architecture with `fwft_fifo`, `fifo_i2c_mgr`, and Digilent `i2c_master` for `MPU-6050`.
+
+---
+
 ## License
 This project is licensed under the [MIT License](LICENSE).
