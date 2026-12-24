@@ -19,9 +19,8 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 module vitis_sensor_bridge_top #(
-    parameter integer CLK_FREQ_HZ      = 100_000_000,
-    parameter integer I2C_BUS_HZ       = 100_000,
-    parameter integer DEFAULT_PIN_SWAP = 0 // 1: Swap SCL/SDA pins (e.g. for PYNQ-Z2 custom wiring); 0: standard
+    parameter integer CLK_FREQ_HZ = 100_000_000,
+    parameter integer I2C_BUS_HZ  = 100_000
 )(
     input  wire        clk,
     input  wire        rst_n,
@@ -140,31 +139,19 @@ module vitis_sensor_bridge_top #(
         .scl_t(scl_t)
     );
 
-    // Dynamic / Parameterized Pin Multiplexing (Standard vs Swapped)
-    wire scl_t_eff = (DEFAULT_PIN_SWAP == 1) ? sda_t : scl_t;
-    wire scl_o_eff = (DEFAULT_PIN_SWAP == 1) ? sda_o : scl_o;
-    wire sda_t_eff = (DEFAULT_PIN_SWAP == 1) ? scl_t : sda_t;
-    wire sda_o_eff = (DEFAULT_PIN_SWAP == 1) ? scl_o : sda_o;
-
-    wire scl_in_raw;
-    wire sda_in_raw;
-
-    assign scl_i = (DEFAULT_PIN_SWAP == 1) ? sda_in_raw : scl_in_raw;
-    assign sda_i = (DEFAULT_PIN_SWAP == 1) ? scl_in_raw : sda_in_raw;
-
     // Physical Xilinx IOBUF primitives
     IOBUF u_iobuf_scl (
-        .O(scl_in_raw),
+        .O(scl_i),
         .IO(scl),
-        .I(scl_o_eff),
-        .T(scl_t_eff)
+        .I(scl_o),
+        .T(scl_t)
     );
 
     IOBUF u_iobuf_sda (
-        .O(sda_in_raw),
+        .O(sda_i),
         .IO(sda),
-        .I(sda_o_eff),
-        .T(sda_t_eff)
+        .I(sda_o),
+        .T(sda_t)
     );
 
 endmodule

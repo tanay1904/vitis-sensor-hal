@@ -80,9 +80,8 @@ module sensor_hub_top #(
     // 1. MPU-6050 Autonomous Subsystem (I2C Bus 1)
     // -------------------------------------------------------------------------
     top_mpu6050_driver #(
-        .CLK_FREQ_HZ      (CLK_FREQ_HZ),
-        .I2C_BUS_HZ       (I2C_BUS_HZ),
-        .DEFAULT_PIN_SWAP (0)
+        .CLK_FREQ_HZ (CLK_FREQ_HZ),
+        .I2C_BUS_HZ  (I2C_BUS_HZ)
     ) u_mpu6050_subsystem (
         .clk      (clk),
         .rst_n    (rst_n),

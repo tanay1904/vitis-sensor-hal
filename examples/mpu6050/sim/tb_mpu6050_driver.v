@@ -20,9 +20,8 @@ module tb_mpu6050_driver;
     pullup(sda);
 
     top_mpu6050_driver #(
-        .CLK_FREQ_HZ      (50_000_000),
-        .I2C_BUS_HZ       (2_500_000),
-        .DEFAULT_PIN_SWAP (0)
+        .CLK_FREQ_HZ (50_000_000),
+        .I2C_BUS_HZ  (2_500_000)
     ) dut (
         .clk      (clk),
         .rst_n    (rst_n),

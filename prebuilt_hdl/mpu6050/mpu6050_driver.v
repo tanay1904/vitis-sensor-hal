@@ -17,9 +17,8 @@
 // mpu_fwft_fifo moved to mpu_fwft_fifo.v
 
 module top_mpu6050_driver #(
-    parameter integer CLK_FREQ_HZ      = 100_000_000,
-    parameter integer I2C_BUS_HZ       = 100_000,
-    parameter integer DEFAULT_PIN_SWAP = 1 // 1: P16=SDA, P15=SCL (matches physical board wiring); 0: standard
+    parameter integer CLK_FREQ_HZ = 100_000_000,
+    parameter integer I2C_BUS_HZ  = 100_000
 )(
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK",
        X_INTERFACE_PARAMETER = "ASSOCIATED_RESET rst_n" *)
@@ -46,7 +45,6 @@ module top_mpu6050_driver #(
     wire       vio_rst_override = 1'b0;
     wire       vio_addr_sel     = 1'b0;
     wire [6:0] vio_addr_val     = 7'h68;
-    wire       vio_pin_swap     = 1'b0;
 
     // Effective reset combining external rst_n and VIO manual reset
     wire rst_n_eff = rst_n & ~vio_rst_override;
@@ -169,34 +167,17 @@ module top_mpu6050_driver #(
     wire scl_master_i, scl_master_o, scl_master_t;
     wire sda_master_i, sda_master_o, sda_master_t;
 
-    wire pin_scl_i, pin_scl_o, pin_scl_t;
-    wire pin_sda_i, pin_sda_o, pin_sda_t;
-
-    // Dynamic Pin Swap multiplexer:
-    // Controlled by DEFAULT_PIN_SWAP (default on boot) and VIO probe_out3 (runtime override):
-    // If eff_pin_swap == 0: P16 = SCL, P15 = SDA (Standard PYNQ-Z1 mapping)
-    // If eff_pin_swap == 1: P16 = SDA, P15 = SCL (Matches physical board wiring)
-    wire eff_pin_swap = vio_pin_swap ^ (DEFAULT_PIN_SWAP != 0);
-
-    assign pin_scl_o = eff_pin_swap ? sda_master_o : scl_master_o;
-    assign pin_scl_t = eff_pin_swap ? sda_master_t : scl_master_t;
-    assign pin_sda_o = eff_pin_swap ? scl_master_o : sda_master_o;
-    assign pin_sda_t = eff_pin_swap ? scl_master_t : sda_master_t;
-
-    assign scl_master_i = eff_pin_swap ? pin_sda_i : pin_scl_i;
-    assign sda_master_i = eff_pin_swap ? pin_scl_i : pin_sda_i;
-
     IOBUF u_scl_iobuf (
-        .I  (pin_scl_o),
-        .O  (pin_scl_i),
-        .T  (pin_scl_t),
+        .I  (scl_master_o),
+        .O  (scl_master_i),
+        .T  (scl_master_t),
         .IO (scl)
     );
 
     IOBUF u_sda_iobuf (
-        .I  (pin_sda_o),
-        .O  (pin_sda_i),
-        .T  (pin_sda_t),
+        .I  (sda_master_o),
+        .O  (sda_master_i),
+        .T  (sda_master_t),
         .IO (sda)
     );
 
