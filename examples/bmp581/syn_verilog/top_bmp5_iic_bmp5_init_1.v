@@ -24,14 +24,13 @@ module top_bmp5_iic_bmp5_init_1 (
         ap_return
 );
 
-parameter    ap_ST_fsm_state1 = 8'd1;
-parameter    ap_ST_fsm_state2 = 8'd2;
-parameter    ap_ST_fsm_state3 = 8'd4;
-parameter    ap_ST_fsm_state4 = 8'd8;
-parameter    ap_ST_fsm_state5 = 8'd16;
-parameter    ap_ST_fsm_state6 = 8'd32;
-parameter    ap_ST_fsm_state7 = 8'd64;
-parameter    ap_ST_fsm_state8 = 8'd128;
+parameter    ap_ST_fsm_state1 = 7'd1;
+parameter    ap_ST_fsm_state2 = 7'd2;
+parameter    ap_ST_fsm_state3 = 7'd4;
+parameter    ap_ST_fsm_state4 = 7'd8;
+parameter    ap_ST_fsm_state5 = 7'd16;
+parameter    ap_ST_fsm_state6 = 7'd32;
+parameter    ap_ST_fsm_state7 = 7'd64;
 
 input   ap_clk;
 input   ap_rst;
@@ -55,35 +54,29 @@ reg cmd_fifo_1_write;
 reg resp_fifo_1_read;
 reg[3:0] ap_return;
 
-(* fsm_encoding = "none" *) reg   [7:0] ap_CS_fsm;
+(* fsm_encoding = "none" *) reg   [6:0] ap_CS_fsm;
 wire    ap_CS_fsm_state1;
-wire   [0:0] icmp_ln874_fu_120_p2;
-reg   [0:0] icmp_ln874_reg_258;
-wire    ap_CS_fsm_state2;
 wire   [1:0] rslt_fu_126_p3;
+wire    ap_CS_fsm_state2;
+wire  signed [3:0] sext_ln343_fu_134_p1;
 wire    ap_CS_fsm_state3;
-wire  signed [3:0] sext_ln343_fu_133_p1;
+wire   [0:0] icmp_ln363_fu_138_p2;
+reg   [0:0] icmp_ln363_reg_269;
+wire   [7:0] cmd_reg_addr_V_fu_144_p3;
+reg   [7:0] cmd_reg_addr_V_reg_273;
+reg   [7:0] resp_data_V_reg_278;
 wire    ap_CS_fsm_state4;
-wire   [0:0] icmp_ln363_fu_137_p2;
-reg   [0:0] icmp_ln363_reg_273;
-wire   [7:0] cmd_reg_addr_V_fu_143_p3;
-reg   [7:0] cmd_reg_addr_V_reg_277;
-reg   [7:0] resp_data_V_reg_282;
+wire   [0:0] icmp_ln874_6_fu_156_p2;
+reg   [0:0] icmp_ln874_6_reg_284;
+wire   [8:0] zext_ln370_fu_162_p1;
+reg   [8:0] zext_ln370_reg_288;
 wire    ap_CS_fsm_state5;
-wire   [0:0] icmp_ln874_6_fu_155_p2;
-reg   [0:0] icmp_ln874_6_reg_288;
-wire   [8:0] zext_ln370_fu_161_p1;
-reg   [8:0] zext_ln370_reg_292;
+wire   [7:0] cmd_reg_addr_V_7_fu_170_p3;
+reg   [7:0] cmd_reg_addr_V_7_reg_296;
+wire   [0:0] icmp_ln370_fu_165_p2;
+wire   [3:0] select_ln1549_fu_212_p3;
 wire    ap_CS_fsm_state6;
-wire   [0:0] icmp_ln370_fu_164_p2;
-reg   [0:0] icmp_ln370_reg_297;
-wire   [7:0] cmd_reg_addr_V_7_fu_169_p3;
-reg   [7:0] cmd_reg_addr_V_7_reg_301;
-wire   [0:0] icmp_ln874_7_fu_181_p2;
-reg   [0:0] icmp_ln874_7_reg_306;
-wire    ap_CS_fsm_state7;
-wire   [0:0] icmp_ln1549_fu_205_p2;
-reg   [0:0] icmp_ln1549_reg_310;
+wire   [0:0] icmp_ln874_7_fu_182_p2;
 wire    grp_i2c_transaction_fu_94_ap_start;
 wire    grp_i2c_transaction_fu_94_ap_done;
 wire    grp_i2c_transaction_fu_94_ap_idle;
@@ -96,28 +89,28 @@ wire   [7:0] grp_i2c_transaction_fu_94_ap_return_0;
 wire   [7:0] grp_i2c_transaction_fu_94_ap_return_1;
 reg  signed [1:0] rslt_10_reg_52;
 wire   [0:0] s_dev_intf_load_load_fu_112_p1;
-wire   [3:0] select_ln1549_fu_211_p3;
-reg   [3:0] ap_phi_mux_rslt_1_phi_fu_68_p6;
 reg   [3:0] rslt_1_reg_63;
-wire    ap_CS_fsm_state8;
-wire   [3:0] select_ln388_fu_246_p3;
+wire   [3:0] select_ln388_fu_247_p3;
 reg   [3:0] ap_phi_mux_UnifiedRetVal_phi_fu_82_p8;
 reg   [3:0] UnifiedRetVal_reg_78;
-wire   [0:0] icmp_ln380_fu_219_p2;
+wire    ap_CS_fsm_state7;
+wire   [0:0] icmp_ln380_fu_220_p2;
 reg    grp_i2c_transaction_fu_94_ap_start_reg;
-wire   [1:0] tmp_fu_187_p4;
-wire   [2:0] and_ln_fu_197_p3;
-wire   [8:0] add_ln1522_fu_225_p2;
-wire   [7:0] tmp_5_fu_230_p4;
-wire   [0:0] icmp_ln1522_fu_240_p2;
+wire   [0:0] icmp_ln874_fu_120_p2;
+wire   [1:0] tmp_fu_188_p4;
+wire   [2:0] and_ln_fu_198_p3;
+wire   [0:0] icmp_ln1549_fu_206_p2;
+wire   [8:0] add_ln1522_fu_226_p2;
+wire   [7:0] tmp_5_fu_231_p4;
+wire   [0:0] icmp_ln1522_fu_241_p2;
 reg   [3:0] ap_return_preg;
-reg   [7:0] ap_NS_fsm;
-reg    ap_condition_267;
+reg   [6:0] ap_NS_fsm;
+reg    ap_condition_253;
 wire    ap_ce_reg;
 
 // power-on initialization
 initial begin
-#0 ap_CS_fsm = 8'd1;
+#0 ap_CS_fsm = 7'd1;
 #0 grp_i2c_transaction_fu_94_ap_start_reg = 1'b0;
 #0 ap_return_preg = 4'd0;
 end
@@ -154,7 +147,7 @@ always @ (posedge ap_clk) begin
     if (ap_rst == 1'b1) begin
         ap_return_preg <= 4'd0;
     end else begin
-        if ((1'b1 == ap_CS_fsm_state8)) begin
+        if ((1'b1 == ap_CS_fsm_state7)) begin
             ap_return_preg <= ap_phi_mux_UnifiedRetVal_phi_fu_82_p8;
         end
     end
@@ -164,7 +157,7 @@ always @ (posedge ap_clk) begin
     if (ap_rst == 1'b1) begin
         grp_i2c_transaction_fu_94_ap_start_reg <= 1'b0;
     end else begin
-        if ((((icmp_ln370_fu_164_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state6)) | ((icmp_ln363_fu_137_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state4)) | ((1'b1 == ap_CS_fsm_state1) & (ap_start == 1'b1) & (s_dev_intf_load_load_fu_112_p1 == 1'd0)))) begin
+        if ((((icmp_ln370_fu_165_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state5)) | ((icmp_ln363_fu_138_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state3)) | ((1'b1 == ap_CS_fsm_state1) & (ap_start == 1'b1) & (s_dev_intf_load_load_fu_112_p1 == 1'd0)))) begin
             grp_i2c_transaction_fu_94_ap_start_reg <= 1'b1;
         end else if ((grp_i2c_transaction_fu_94_ap_ready == 1'b1)) begin
             grp_i2c_transaction_fu_94_ap_start_reg <= 1'b0;
@@ -173,87 +166,68 @@ always @ (posedge ap_clk) begin
 end
 
 always @ (posedge ap_clk) begin
-    if (((icmp_ln874_6_reg_288 == 1'd1) & (icmp_ln363_reg_273 == 1'd1) & (1'b1 == ap_CS_fsm_state8) & (icmp_ln380_fu_219_p2 == 1'd0))) begin
-        UnifiedRetVal_reg_78 <= ap_phi_mux_rslt_1_phi_fu_68_p6;
-    end else if (((icmp_ln874_6_fu_155_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state5) & (grp_i2c_transaction_fu_94_ap_done == 1'b1))) begin
+    if (((icmp_ln874_6_reg_284 == 1'd1) & (icmp_ln363_reg_269 == 1'd1) & (1'b1 == ap_CS_fsm_state7) & (icmp_ln380_fu_220_p2 == 1'd0))) begin
+        UnifiedRetVal_reg_78 <= rslt_1_reg_63;
+    end else if (((grp_i2c_transaction_fu_94_ap_done == 1'b1) & (icmp_ln874_6_fu_156_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state4))) begin
         UnifiedRetVal_reg_78 <= 4'd14;
-    end else if (((icmp_ln363_fu_137_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state4))) begin
-        UnifiedRetVal_reg_78 <= sext_ln343_fu_133_p1;
-    end else if (((icmp_ln874_6_reg_288 == 1'd1) & (icmp_ln363_reg_273 == 1'd1) & (1'b1 == ap_CS_fsm_state8) & (icmp_ln380_fu_219_p2 == 1'd1))) begin
-        UnifiedRetVal_reg_78 <= select_ln388_fu_246_p3;
+    end else if (((icmp_ln363_fu_138_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state3))) begin
+        UnifiedRetVal_reg_78 <= sext_ln343_fu_134_p1;
+    end else if (((icmp_ln874_6_reg_284 == 1'd1) & (icmp_ln363_reg_269 == 1'd1) & (1'b1 == ap_CS_fsm_state7) & (icmp_ln380_fu_220_p2 == 1'd1))) begin
+        UnifiedRetVal_reg_78 <= select_ln388_fu_247_p3;
     end
 end
 
 always @ (posedge ap_clk) begin
     if (((1'b1 == ap_CS_fsm_state1) & (ap_start == 1'b1) & (s_dev_intf_load_load_fu_112_p1 == 1'd1))) begin
                 rslt_10_reg_52[1] <= 1'b0;
-    end else if ((1'b1 == ap_CS_fsm_state3)) begin
+    end else if (((grp_i2c_transaction_fu_94_ap_done == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
                 rslt_10_reg_52[1] <= rslt_fu_126_p3[1];
     end
 end
 
 always @ (posedge ap_clk) begin
-    if (((icmp_ln874_7_fu_181_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state7) & (grp_i2c_transaction_fu_94_ap_done == 1'b1))) begin
+    if (((grp_i2c_transaction_fu_94_ap_done == 1'b1) & (icmp_ln874_7_fu_182_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state6))) begin
         rslt_1_reg_63 <= 4'd14;
-    end else if (((icmp_ln370_fu_164_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state6))) begin
+    end else if (((icmp_ln370_fu_165_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state5))) begin
         rslt_1_reg_63 <= 4'd12;
-    end else if (((icmp_ln874_7_reg_306 == 1'd1) & (icmp_ln370_reg_297 == 1'd0) & (icmp_ln874_6_reg_288 == 1'd1) & (icmp_ln363_reg_273 == 1'd1) & (1'b1 == ap_CS_fsm_state8))) begin
-        rslt_1_reg_63 <= select_ln1549_fu_211_p3;
+    end else if (((grp_i2c_transaction_fu_94_ap_done == 1'b1) & (icmp_ln874_7_fu_182_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state6))) begin
+        rslt_1_reg_63 <= select_ln1549_fu_212_p3;
     end
 end
 
 always @ (posedge ap_clk) begin
-    if (((icmp_ln370_fu_164_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state6))) begin
-        cmd_reg_addr_V_7_reg_301[7] <= cmd_reg_addr_V_7_fu_169_p3[7];
+    if (((icmp_ln370_fu_165_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state5))) begin
+        cmd_reg_addr_V_7_reg_296[7] <= cmd_reg_addr_V_7_fu_170_p3[7];
     end
 end
 
 always @ (posedge ap_clk) begin
-    if (((icmp_ln363_fu_137_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state4))) begin
-        cmd_reg_addr_V_reg_277[7] <= cmd_reg_addr_V_fu_143_p3[7];
+    if (((icmp_ln363_fu_138_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state3))) begin
+        cmd_reg_addr_V_reg_273[7] <= cmd_reg_addr_V_fu_144_p3[7];
     end
 end
 
 always @ (posedge ap_clk) begin
-    if (((icmp_ln874_7_fu_181_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state7))) begin
-        icmp_ln1549_reg_310 <= icmp_ln1549_fu_205_p2;
+    if ((1'b1 == ap_CS_fsm_state3)) begin
+        icmp_ln363_reg_269 <= icmp_ln363_fu_138_p2;
     end
 end
 
 always @ (posedge ap_clk) begin
     if ((1'b1 == ap_CS_fsm_state4)) begin
-        icmp_ln363_reg_273 <= icmp_ln363_fu_137_p2;
-    end
-end
-
-always @ (posedge ap_clk) begin
-    if ((1'b1 == ap_CS_fsm_state6)) begin
-        icmp_ln370_reg_297 <= icmp_ln370_fu_164_p2;
-        zext_ln370_reg_292[7 : 0] <= zext_ln370_fu_161_p1[7 : 0];
+        icmp_ln874_6_reg_284 <= icmp_ln874_6_fu_156_p2;
+        resp_data_V_reg_278 <= grp_i2c_transaction_fu_94_ap_return_1;
     end
 end
 
 always @ (posedge ap_clk) begin
     if ((1'b1 == ap_CS_fsm_state5)) begin
-        icmp_ln874_6_reg_288 <= icmp_ln874_6_fu_155_p2;
-        resp_data_V_reg_282 <= grp_i2c_transaction_fu_94_ap_return_1;
-    end
-end
-
-always @ (posedge ap_clk) begin
-    if ((1'b1 == ap_CS_fsm_state7)) begin
-        icmp_ln874_7_reg_306 <= icmp_ln874_7_fu_181_p2;
-    end
-end
-
-always @ (posedge ap_clk) begin
-    if ((1'b1 == ap_CS_fsm_state2)) begin
-        icmp_ln874_reg_258 <= icmp_ln874_fu_120_p2;
+        zext_ln370_reg_288[7 : 0] <= zext_ln370_fu_162_p1[7 : 0];
     end
 end
 
 always @ (*) begin
-    if (((1'b1 == ap_CS_fsm_state8) | ((1'b1 == ap_CS_fsm_state1) & (ap_start == 1'b0)))) begin
+    if (((1'b1 == ap_CS_fsm_state7) | ((1'b1 == ap_CS_fsm_state1) & (ap_start == 1'b0)))) begin
         ap_done = 1'b1;
     end else begin
         ap_done = 1'b0;
@@ -269,11 +243,11 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if ((1'b1 == ap_condition_267)) begin
-        if ((icmp_ln380_fu_219_p2 == 1'd0)) begin
-            ap_phi_mux_UnifiedRetVal_phi_fu_82_p8 = ap_phi_mux_rslt_1_phi_fu_68_p6;
-        end else if ((icmp_ln380_fu_219_p2 == 1'd1)) begin
-            ap_phi_mux_UnifiedRetVal_phi_fu_82_p8 = select_ln388_fu_246_p3;
+    if ((1'b1 == ap_condition_253)) begin
+        if ((icmp_ln380_fu_220_p2 == 1'd0)) begin
+            ap_phi_mux_UnifiedRetVal_phi_fu_82_p8 = rslt_1_reg_63;
+        end else if ((icmp_ln380_fu_220_p2 == 1'd1)) begin
+            ap_phi_mux_UnifiedRetVal_phi_fu_82_p8 = select_ln388_fu_247_p3;
         end else begin
             ap_phi_mux_UnifiedRetVal_phi_fu_82_p8 = UnifiedRetVal_reg_78;
         end
@@ -283,15 +257,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((icmp_ln874_7_reg_306 == 1'd1) & (icmp_ln370_reg_297 == 1'd0) & (icmp_ln874_6_reg_288 == 1'd1) & (icmp_ln363_reg_273 == 1'd1) & (1'b1 == ap_CS_fsm_state8))) begin
-        ap_phi_mux_rslt_1_phi_fu_68_p6 = select_ln1549_fu_211_p3;
-    end else begin
-        ap_phi_mux_rslt_1_phi_fu_68_p6 = rslt_1_reg_63;
-    end
-end
-
-always @ (*) begin
-    if ((1'b1 == ap_CS_fsm_state8)) begin
+    if ((1'b1 == ap_CS_fsm_state7)) begin
         ap_ready = 1'b1;
     end else begin
         ap_ready = 1'b0;
@@ -299,7 +265,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if ((1'b1 == ap_CS_fsm_state8)) begin
+    if ((1'b1 == ap_CS_fsm_state7)) begin
         ap_return = ap_phi_mux_UnifiedRetVal_phi_fu_82_p8;
     end else begin
         ap_return = ap_return_preg;
@@ -307,7 +273,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((1'b1 == ap_CS_fsm_state7) | (1'b1 == ap_CS_fsm_state5) | (1'b1 == ap_CS_fsm_state2))) begin
+    if (((1'b1 == ap_CS_fsm_state6) | (1'b1 == ap_CS_fsm_state4) | (1'b1 == ap_CS_fsm_state2))) begin
         cmd_fifo_1_write = grp_i2c_transaction_fu_94_cmd_fifo_1_write;
     end else begin
         cmd_fifo_1_write = 1'b0;
@@ -315,10 +281,10 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if ((1'b1 == ap_CS_fsm_state7)) begin
-        grp_i2c_transaction_fu_94_cmd_reg_addr = cmd_reg_addr_V_7_reg_301;
-    end else if ((1'b1 == ap_CS_fsm_state5)) begin
-        grp_i2c_transaction_fu_94_cmd_reg_addr = cmd_reg_addr_V_reg_277;
+    if ((1'b1 == ap_CS_fsm_state6)) begin
+        grp_i2c_transaction_fu_94_cmd_reg_addr = cmd_reg_addr_V_7_reg_296;
+    end else if ((1'b1 == ap_CS_fsm_state4)) begin
+        grp_i2c_transaction_fu_94_cmd_reg_addr = cmd_reg_addr_V_reg_273;
     end else if ((1'b1 == ap_CS_fsm_state2)) begin
         grp_i2c_transaction_fu_94_cmd_reg_addr = 8'd129;
     end else begin
@@ -327,7 +293,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((1'b1 == ap_CS_fsm_state7) | (1'b1 == ap_CS_fsm_state5) | (1'b1 == ap_CS_fsm_state2))) begin
+    if (((1'b1 == ap_CS_fsm_state6) | (1'b1 == ap_CS_fsm_state4) | (1'b1 == ap_CS_fsm_state2))) begin
         resp_fifo_1_read = grp_i2c_transaction_fu_94_resp_fifo_1_read;
     end else begin
         resp_fifo_1_read = 1'b0;
@@ -338,7 +304,7 @@ always @ (*) begin
     case (ap_CS_fsm)
         ap_ST_fsm_state1 : begin
             if (((1'b1 == ap_CS_fsm_state1) & (ap_start == 1'b1) & (s_dev_intf_load_load_fu_112_p1 == 1'd1))) begin
-                ap_NS_fsm = ap_ST_fsm_state4;
+                ap_NS_fsm = ap_ST_fsm_state3;
             end else if (((1'b1 == ap_CS_fsm_state1) & (ap_start == 1'b1) & (s_dev_intf_load_load_fu_112_p1 == 1'd0))) begin
                 ap_NS_fsm = ap_ST_fsm_state2;
             end else begin
@@ -346,46 +312,43 @@ always @ (*) begin
             end
         end
         ap_ST_fsm_state2 : begin
-            if (((1'b1 == ap_CS_fsm_state2) & (grp_i2c_transaction_fu_94_ap_done == 1'b1))) begin
+            if (((grp_i2c_transaction_fu_94_ap_done == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
                 ap_NS_fsm = ap_ST_fsm_state3;
             end else begin
                 ap_NS_fsm = ap_ST_fsm_state2;
             end
         end
         ap_ST_fsm_state3 : begin
-            ap_NS_fsm = ap_ST_fsm_state4;
+            if (((icmp_ln363_fu_138_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state3))) begin
+                ap_NS_fsm = ap_ST_fsm_state7;
+            end else begin
+                ap_NS_fsm = ap_ST_fsm_state4;
+            end
         end
         ap_ST_fsm_state4 : begin
-            if (((icmp_ln363_fu_137_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state4))) begin
-                ap_NS_fsm = ap_ST_fsm_state8;
-            end else begin
+            if (((grp_i2c_transaction_fu_94_ap_done == 1'b1) & (icmp_ln874_6_fu_156_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state4))) begin
+                ap_NS_fsm = ap_ST_fsm_state7;
+            end else if (((grp_i2c_transaction_fu_94_ap_done == 1'b1) & (icmp_ln874_6_fu_156_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state4))) begin
                 ap_NS_fsm = ap_ST_fsm_state5;
+            end else begin
+                ap_NS_fsm = ap_ST_fsm_state4;
             end
         end
         ap_ST_fsm_state5 : begin
-            if (((icmp_ln874_6_fu_155_p2 == 1'd0) & (1'b1 == ap_CS_fsm_state5) & (grp_i2c_transaction_fu_94_ap_done == 1'b1))) begin
-                ap_NS_fsm = ap_ST_fsm_state8;
-            end else if (((icmp_ln874_6_fu_155_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state5) & (grp_i2c_transaction_fu_94_ap_done == 1'b1))) begin
-                ap_NS_fsm = ap_ST_fsm_state6;
+            if (((icmp_ln370_fu_165_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state5))) begin
+                ap_NS_fsm = ap_ST_fsm_state7;
             end else begin
-                ap_NS_fsm = ap_ST_fsm_state5;
+                ap_NS_fsm = ap_ST_fsm_state6;
             end
         end
         ap_ST_fsm_state6 : begin
-            if (((icmp_ln370_fu_164_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state6))) begin
-                ap_NS_fsm = ap_ST_fsm_state8;
-            end else begin
+            if (((grp_i2c_transaction_fu_94_ap_done == 1'b1) & (1'b1 == ap_CS_fsm_state6))) begin
                 ap_NS_fsm = ap_ST_fsm_state7;
+            end else begin
+                ap_NS_fsm = ap_ST_fsm_state6;
             end
         end
         ap_ST_fsm_state7 : begin
-            if (((1'b1 == ap_CS_fsm_state7) & (grp_i2c_transaction_fu_94_ap_done == 1'b1))) begin
-                ap_NS_fsm = ap_ST_fsm_state8;
-            end else begin
-                ap_NS_fsm = ap_ST_fsm_state7;
-            end
-        end
-        ap_ST_fsm_state8 : begin
             ap_NS_fsm = ap_ST_fsm_state1;
         end
         default : begin
@@ -394,9 +357,9 @@ always @ (*) begin
     endcase
 end
 
-assign add_ln1522_fu_225_p2 = ($signed(zext_ln370_reg_292) + $signed(9'd432));
+assign add_ln1522_fu_226_p2 = ($signed(zext_ln370_reg_288) + $signed(9'd432));
 
-assign and_ln_fu_197_p3 = {{tmp_fu_187_p4}, {1'd0}};
+assign and_ln_fu_198_p3 = {{tmp_fu_188_p4}, {1'd0}};
 
 assign ap_CS_fsm_state1 = ap_CS_fsm[32'd0];
 
@@ -412,56 +375,54 @@ assign ap_CS_fsm_state6 = ap_CS_fsm[32'd5];
 
 assign ap_CS_fsm_state7 = ap_CS_fsm[32'd6];
 
-assign ap_CS_fsm_state8 = ap_CS_fsm[32'd7];
-
 always @ (*) begin
-    ap_condition_267 = ((icmp_ln874_6_reg_288 == 1'd1) & (icmp_ln363_reg_273 == 1'd1) & (1'b1 == ap_CS_fsm_state8));
+    ap_condition_253 = ((icmp_ln874_6_reg_284 == 1'd1) & (icmp_ln363_reg_269 == 1'd1) & (1'b1 == ap_CS_fsm_state7));
 end
 
 assign cmd_fifo_1_din = grp_i2c_transaction_fu_94_cmd_fifo_1_din;
 
-assign cmd_reg_addr_V_7_fu_169_p3 = ((s_dev_intf[0:0] == 1'b1) ? 8'd40 : 8'd168);
+assign cmd_reg_addr_V_7_fu_170_p3 = ((s_dev_intf[0:0] == 1'b1) ? 8'd40 : 8'd168);
 
-assign cmd_reg_addr_V_fu_143_p3 = ((s_dev_intf[0:0] == 1'b1) ? 8'd1 : 8'd129);
+assign cmd_reg_addr_V_fu_144_p3 = ((s_dev_intf[0:0] == 1'b1) ? 8'd1 : 8'd129);
 
 assign grp_i2c_transaction_fu_94_ap_start = grp_i2c_transaction_fu_94_ap_start_reg;
 
-assign icmp_ln1522_fu_240_p2 = ((tmp_5_fu_230_p4 == 8'd0) ? 1'b1 : 1'b0);
+assign icmp_ln1522_fu_241_p2 = ((tmp_5_fu_231_p4 == 8'd0) ? 1'b1 : 1'b0);
 
-assign icmp_ln1549_fu_205_p2 = ((and_ln_fu_197_p3 == 3'd2) ? 1'b1 : 1'b0);
+assign icmp_ln1549_fu_206_p2 = ((and_ln_fu_198_p3 == 3'd2) ? 1'b1 : 1'b0);
 
-assign icmp_ln363_fu_137_p2 = ((rslt_10_reg_52 == 2'd0) ? 1'b1 : 1'b0);
+assign icmp_ln363_fu_138_p2 = ((rslt_10_reg_52 == 2'd0) ? 1'b1 : 1'b0);
 
-assign icmp_ln370_fu_164_p2 = ((resp_data_V_reg_282 == 8'd0) ? 1'b1 : 1'b0);
+assign icmp_ln370_fu_165_p2 = ((resp_data_V_reg_278 == 8'd0) ? 1'b1 : 1'b0);
 
-assign icmp_ln380_fu_219_p2 = ((ap_phi_mux_rslt_1_phi_fu_68_p6 == 4'd0) ? 1'b1 : 1'b0);
+assign icmp_ln380_fu_220_p2 = ((rslt_1_reg_63 == 4'd0) ? 1'b1 : 1'b0);
 
-assign icmp_ln874_6_fu_155_p2 = ((grp_i2c_transaction_fu_94_ap_return_0 == 8'd0) ? 1'b1 : 1'b0);
+assign icmp_ln874_6_fu_156_p2 = ((grp_i2c_transaction_fu_94_ap_return_0 == 8'd0) ? 1'b1 : 1'b0);
 
-assign icmp_ln874_7_fu_181_p2 = ((grp_i2c_transaction_fu_94_ap_return_0 == 8'd0) ? 1'b1 : 1'b0);
+assign icmp_ln874_7_fu_182_p2 = ((grp_i2c_transaction_fu_94_ap_return_0 == 8'd0) ? 1'b1 : 1'b0);
 
 assign icmp_ln874_fu_120_p2 = ((grp_i2c_transaction_fu_94_ap_return_0 != 8'd0) ? 1'b1 : 1'b0);
 
-assign rslt_fu_126_p3 = ((icmp_ln874_reg_258[0:0] == 1'b1) ? 2'd2 : 2'd0);
+assign rslt_fu_126_p3 = ((icmp_ln874_fu_120_p2[0:0] == 1'b1) ? 2'd2 : 2'd0);
 
 assign s_dev_intf_load_load_fu_112_p1 = s_dev_intf;
 
-assign select_ln1549_fu_211_p3 = ((icmp_ln1549_reg_310[0:0] == 1'b1) ? 4'd0 : 4'd11);
+assign select_ln1549_fu_212_p3 = ((icmp_ln1549_fu_206_p2[0:0] == 1'b1) ? 4'd0 : 4'd11);
 
-assign select_ln388_fu_246_p3 = ((icmp_ln1522_fu_240_p2[0:0] == 1'b1) ? 4'd0 : 4'd13);
+assign select_ln388_fu_247_p3 = ((icmp_ln1522_fu_241_p2[0:0] == 1'b1) ? 4'd0 : 4'd13);
 
-assign sext_ln343_fu_133_p1 = rslt_10_reg_52;
+assign sext_ln343_fu_134_p1 = rslt_10_reg_52;
 
-assign tmp_5_fu_230_p4 = {{add_ln1522_fu_225_p2[8:1]}};
+assign tmp_5_fu_231_p4 = {{add_ln1522_fu_226_p2[8:1]}};
 
-assign tmp_fu_187_p4 = {{grp_i2c_transaction_fu_94_ap_return_1[2:1]}};
+assign tmp_fu_188_p4 = {{grp_i2c_transaction_fu_94_ap_return_1[2:1]}};
 
-assign zext_ln370_fu_161_p1 = resp_data_V_reg_282;
+assign zext_ln370_fu_162_p1 = resp_data_V_reg_278;
 
 always @ (posedge ap_clk) begin
-    cmd_reg_addr_V_reg_277[6:0] <= 7'b0000001;
-    zext_ln370_reg_292[8] <= 1'b0;
-    cmd_reg_addr_V_7_reg_301[6:0] <= 7'b0101000;
+    cmd_reg_addr_V_reg_273[6:0] <= 7'b0000001;
+    zext_ln370_reg_288[8] <= 1'b0;
+    cmd_reg_addr_V_7_reg_296[6:0] <= 7'b0101000;
     rslt_10_reg_52[0] <= 1'b0;
 end
 

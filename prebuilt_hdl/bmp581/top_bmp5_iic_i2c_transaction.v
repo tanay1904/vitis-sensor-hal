@@ -27,8 +27,9 @@ module top_bmp5_iic_i2c_transaction (
         ap_return_1
 );
 
-parameter    ap_ST_fsm_state1 = 2'd1;
-parameter    ap_ST_fsm_state2 = 2'd2;
+parameter    ap_ST_fsm_state1 = 3'd1;
+parameter    ap_ST_fsm_state2 = 3'd2;
+parameter    ap_ST_fsm_state3 = 3'd4;
 
 input   ap_clk;
 input   ap_rst;
@@ -56,21 +57,21 @@ reg resp_fifo_1_read;
 reg[7:0] ap_return_0;
 reg[7:0] ap_return_1;
 
-(* fsm_encoding = "none" *) reg   [1:0] ap_CS_fsm;
+(* fsm_encoding = "none" *) reg   [2:0] ap_CS_fsm;
 wire    ap_CS_fsm_state1;
 reg    cmd_fifo_1_blk_n;
-reg    resp_fifo_1_blk_n;
 wire    ap_CS_fsm_state2;
-reg    ap_block_state1;
-wire   [7:0] tmp_status_V_fu_86_p1;
+reg    resp_fifo_1_blk_n;
+wire    ap_CS_fsm_state3;
+wire   [7:0] tmp_status_V_fu_83_p1;
 reg   [7:0] ap_return_0_preg;
 reg   [7:0] ap_return_1_preg;
-reg   [1:0] ap_NS_fsm;
+reg   [2:0] ap_NS_fsm;
 wire    ap_ce_reg;
 
 // power-on initialization
 initial begin
-#0 ap_CS_fsm = 2'd1;
+#0 ap_CS_fsm = 3'd1;
 #0 ap_return_0_preg = 8'd0;
 #0 ap_return_1_preg = 8'd0;
 end
@@ -87,8 +88,8 @@ always @ (posedge ap_clk) begin
     if (ap_rst == 1'b1) begin
         ap_return_0_preg <= 8'd0;
     end else begin
-        if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
-            ap_return_0_preg <= tmp_status_V_fu_86_p1;
+        if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state3))) begin
+            ap_return_0_preg <= tmp_status_V_fu_83_p1;
         end
     end
 end
@@ -97,14 +98,14 @@ always @ (posedge ap_clk) begin
     if (ap_rst == 1'b1) begin
         ap_return_1_preg <= 8'd0;
     end else begin
-        if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
+        if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state3))) begin
             ap_return_1_preg <= {{resp_fifo_1_dout[15:8]}};
         end
     end
 end
 
 always @ (*) begin
-    if ((((ap_start == 1'b0) & (1'b1 == ap_CS_fsm_state1)) | ((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2)))) begin
+    if ((((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state3)) | ((ap_start == 1'b0) & (1'b1 == ap_CS_fsm_state1)))) begin
         ap_done = 1'b1;
     end else begin
         ap_done = 1'b0;
@@ -120,7 +121,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
+    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state3))) begin
         ap_ready = 1'b1;
     end else begin
         ap_ready = 1'b0;
@@ -128,15 +129,15 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
-        ap_return_0 = tmp_status_V_fu_86_p1;
+    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state3))) begin
+        ap_return_0 = tmp_status_V_fu_83_p1;
     end else begin
         ap_return_0 = ap_return_0_preg;
     end
 end
 
 always @ (*) begin
-    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
+    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state3))) begin
         ap_return_1 = {{resp_fifo_1_dout[15:8]}};
     end else begin
         ap_return_1 = ap_return_1_preg;
@@ -144,7 +145,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((ap_start == 1'b1) & (1'b1 == ap_CS_fsm_state1))) begin
+    if ((1'b1 == ap_CS_fsm_state2)) begin
         cmd_fifo_1_blk_n = cmd_fifo_1_full_n;
     end else begin
         cmd_fifo_1_blk_n = 1'b1;
@@ -152,7 +153,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if ((~((ap_start == 1'b0) | (cmd_fifo_1_full_n == 1'b0)) & (1'b1 == ap_CS_fsm_state1))) begin
+    if (((cmd_fifo_1_full_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
         cmd_fifo_1_write = 1'b1;
     end else begin
         cmd_fifo_1_write = 1'b0;
@@ -160,7 +161,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if ((1'b1 == ap_CS_fsm_state2)) begin
+    if ((1'b1 == ap_CS_fsm_state3)) begin
         resp_fifo_1_blk_n = resp_fifo_1_empty_n;
     end else begin
         resp_fifo_1_blk_n = 1'b1;
@@ -168,7 +169,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
+    if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state3))) begin
         resp_fifo_1_read = 1'b1;
     end else begin
         resp_fifo_1_read = 1'b0;
@@ -178,17 +179,24 @@ end
 always @ (*) begin
     case (ap_CS_fsm)
         ap_ST_fsm_state1 : begin
-            if ((~((ap_start == 1'b0) | (cmd_fifo_1_full_n == 1'b0)) & (1'b1 == ap_CS_fsm_state1))) begin
+            if (((ap_start == 1'b1) & (1'b1 == ap_CS_fsm_state1))) begin
                 ap_NS_fsm = ap_ST_fsm_state2;
             end else begin
                 ap_NS_fsm = ap_ST_fsm_state1;
             end
         end
         ap_ST_fsm_state2 : begin
-            if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
-                ap_NS_fsm = ap_ST_fsm_state1;
+            if (((cmd_fifo_1_full_n == 1'b1) & (1'b1 == ap_CS_fsm_state2))) begin
+                ap_NS_fsm = ap_ST_fsm_state3;
             end else begin
                 ap_NS_fsm = ap_ST_fsm_state2;
+            end
+        end
+        ap_ST_fsm_state3 : begin
+            if (((resp_fifo_1_empty_n == 1'b1) & (1'b1 == ap_CS_fsm_state3))) begin
+                ap_NS_fsm = ap_ST_fsm_state1;
+            end else begin
+                ap_NS_fsm = ap_ST_fsm_state3;
             end
         end
         default : begin
@@ -201,12 +209,10 @@ assign ap_CS_fsm_state1 = ap_CS_fsm[32'd0];
 
 assign ap_CS_fsm_state2 = ap_CS_fsm[32'd1];
 
-always @ (*) begin
-    ap_block_state1 = ((ap_start == 1'b0) | (cmd_fifo_1_full_n == 1'b0));
-end
+assign ap_CS_fsm_state3 = ap_CS_fsm[32'd2];
 
 assign cmd_fifo_1_din = {{{{cmd_data}, {cmd_reg_addr}}, {15'd9088}}, {cmd_is_read}};
 
-assign tmp_status_V_fu_86_p1 = resp_fifo_1_dout[7:0];
+assign tmp_status_V_fu_83_p1 = resp_fifo_1_dout[7:0];
 
 endmodule //top_bmp5_iic_i2c_transaction

@@ -35,6 +35,7 @@ void get_us(uint32_t *count)
 static i2c_resp_t i2c_transaction(i2c_cmd_t cmd)
 {
     #pragma HLS INLINE off
+    ap_wait();
     cmd_fifo.write(cmd);
     ap_wait();
     return resp_fifo.read();
